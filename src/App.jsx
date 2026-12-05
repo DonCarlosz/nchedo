@@ -33,7 +33,6 @@ export default function App() {
   const [byok, setByok] = useState(null);
   const [byokOpen, setByokOpen] = useState(false);
 
-  // Incoming deep-link query params (?mint=...&from=talvo|efua or ?wallet=...)
   const [incomingMint, setIncomingMint] = useState('');
   const [incomingWallet, setIncomingWallet] = useState('');
   const [incomingFrom, setIncomingFrom] = useState('');
@@ -120,20 +119,20 @@ export default function App() {
   ];
 
   return (
-    <div className="min-h-screen grid-bg text-slate-100">
-      {/* Top Mission-Control Bar */}
-      <header className="sticky top-0 z-30 border-b border-slate-800/80 bg-[#070B14]/90 backdrop-blur-md">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3.5 sm:px-6">
+    <div className="min-h-screen flex flex-col bg-[#F8FAFC] text-[#0F172A]">
+      {/* Ocean Blue Light Mission-Control Header */}
+      <header className="sticky top-0 z-30 border-b border-[#E2E8F0] bg-white/95 backdrop-blur-md">
+        <div className="mx-auto flex w-full max-w-[1440px] flex-wrap items-center justify-between gap-3 px-4 py-3.5 sm:px-6 lg:px-10">
           <div className="flex items-center gap-3">
-            <img src="/nchedo-icon.svg" alt="Nchedo Shield" className="h-9 w-9 rounded-xl shadow-lg shadow-emerald-500/15" />
+            <img src="/nchedo-icon.svg" alt="Nchedo Shield" className="h-9 w-9 rounded-xl shadow-xs" />
             <div>
               <div className="flex items-center gap-2">
-                <h1 className="font-display text-lg font-bold tracking-tight text-white">Nchedo</h1>
-                <span className="rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2 py-0.5 font-mono text-[10px] font-semibold text-emerald-300">
+                <h1 className="font-display text-lg font-bold tracking-tight text-[#0F172A]">Nchedo</h1>
+                <span className="rounded-full border border-[#BFDBFE] bg-[#EFF6FF] px-2.5 py-0.5 font-mono text-[10px] font-bold text-[#1D4ED8]">
                   IGBO: SAFEGUARD
                 </span>
               </div>
-              <p className="text-[11px] text-slate-400">
+              <p className="text-[11px] text-[#475569]">
                 Policy-Leashed Solana AI Trade Firewall &amp; Autonomous Squads Treasury Guardian
               </p>
             </div>
@@ -145,13 +144,13 @@ export default function App() {
             <button
               type="button"
               onClick={() => setByokOpen(true)}
-              className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium transition ${
+              className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold transition cursor-pointer ${
                 byok?.apiKey
-                  ? 'border-sky-400/50 bg-sky-500/15 text-sky-200'
-                  : 'border-slate-700 bg-slate-900/90 text-slate-300 hover:border-slate-500'
+                  ? 'border-[#2563EB] bg-[#EFF6FF] text-[#1D4ED8]'
+                  : 'border-[#CBD5E1] bg-white text-[#334155] hover:border-[#2563EB]'
               }`}
             >
-              <KeyRound className="h-3.5 w-3.5 text-sky-400" />
+              <KeyRound className="h-3.5 w-3.5 text-[#0EA5E9]" />
               {byok?.apiKey ? `BYOK: ${byok.provider}` : 'AI Model (BYOK)'}
             </button>
 
@@ -159,19 +158,19 @@ export default function App() {
               <button
                 type="button"
                 onClick={handleDisconnectWallet}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-500/40 bg-emerald-500/10 px-3 py-1.5 font-mono text-xs text-emerald-200 hover:bg-emerald-500/20"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-1.5 font-mono text-xs font-semibold text-emerald-800 hover:bg-emerald-100 cursor-pointer"
                 title="Click to disconnect Devnet wallet"
               >
-                <Wallet className="h-3.5 w-3.5 text-emerald-400" />
+                <Wallet className="h-3.5 w-3.5 text-emerald-600" />
                 {wallet.address.slice(0, 4)}...{wallet.address.slice(-4)} (Devnet)
               </button>
             ) : (
               <button
                 type="button"
                 onClick={handleConnectWallet}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-900/90 px-3 py-1.5 text-xs font-medium text-slate-200 transition hover:border-emerald-400"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-[#CBD5E1] bg-white px-3.5 py-1.5 text-xs font-semibold text-[#0F172A] transition hover:border-[#2563EB] hover:bg-[#EFF6FF] cursor-pointer"
               >
-                <Wallet className="h-3.5 w-3.5 text-emerald-400" />
+                <Wallet className="h-3.5 w-3.5 text-[#2563EB]" />
                 Connect Devnet Wallet
               </button>
             )}
@@ -179,14 +178,13 @@ export default function App() {
         </div>
       </header>
 
-      <main className="mx-auto max-w-6xl px-4 pt-6 sm:px-6 space-y-5">
+      <main className="mx-auto w-full max-w-[1440px] flex-1 space-y-6 px-4 pt-6 sm:px-6 lg:px-10">
         {walletNotice && (
-          <div className="rounded-xl border border-amber-500/35 bg-amber-500/10 px-4 py-2.5 text-xs text-amber-200">
+          <div className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-2.5 text-xs font-medium text-amber-800">
             {walletNotice}
           </div>
         )}
 
-        {/* Persistent Natural-Language & Voice Policy Leash */}
         <PolicyLeashBar
           policy={policy}
           defaultPolicy={config?.defaultPolicy || FALLBACK_POLICY}
@@ -196,8 +194,7 @@ export default function App() {
           compiling={compilingPolicy}
         />
 
-        {/* Workspace Navigation Tabs */}
-        <nav className="flex flex-wrap items-center gap-2 border-b border-slate-800/80 pb-3">
+        <nav className="flex flex-wrap items-center gap-2 border-b border-[#E2E8F0] pb-3">
           {tabs.map((tab) => {
             const Icon = tab.icon;
             const active = activeTab === tab.id;
@@ -206,10 +203,10 @@ export default function App() {
                 key={tab.id}
                 type="button"
                 onClick={() => setActiveTab(tab.id)}
-                className={`inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-xs font-semibold transition ${
+                className={`inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-xs font-semibold transition cursor-pointer ${
                   active
-                    ? 'bg-emerald-500 text-slate-950 shadow-lg shadow-emerald-500/20'
-                    : 'border border-slate-800 bg-slate-900/70 text-slate-300 hover:border-slate-700 hover:text-white'
+                    ? 'bg-[#2563EB] text-white shadow-xs'
+                    : 'border border-[#E2E8F0] bg-white text-[#475569] hover:border-[#2563EB] hover:text-[#0F172A]'
                 }`}
               >
                 <Icon className="h-4 w-4" />
@@ -219,7 +216,6 @@ export default function App() {
           })}
         </nav>
 
-        {/* Active View */}
         {activeTab === 'firewall' && (
           <FirewallView
             presets={config?.presets?.swaps || []}
@@ -250,9 +246,9 @@ export default function App() {
             onInspectMintInFirewall={handleInspectMintFromWatch}
           />
         )}
-
-        <AttributionFooter disclaimer={config?.computedDisclaimer} />
       </main>
+
+      <AttributionFooter disclaimer={config?.computedDisclaimer} />
 
       <ByokModal open={byokOpen} onClose={() => setByokOpen(false)} byok={byok} onSave={setByok} />
     </div>

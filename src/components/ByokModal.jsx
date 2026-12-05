@@ -32,33 +32,33 @@ export function ByokModal({ open, onClose, byok, onSave }) {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 p-4 backdrop-blur-sm">
-      <div className="panel-card w-full max-w-md rounded-2xl p-5">
-        <div className="flex items-center justify-between border-b border-slate-800 pb-3">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#0F172A]/40 p-4 backdrop-blur-xs">
+      <div className="panel-card w-full max-w-md rounded-2xl p-6 shadow-xl">
+        <div className="flex items-center justify-between border-b border-[#E2E8F0] pb-3">
           <div className="flex items-center gap-2">
-            <KeyRound className="h-4 w-4 text-sky-400" />
-            <h3 className="font-display text-base font-semibold text-white">
+            <KeyRound className="h-4 w-4 text-[#2563EB]" />
+            <h3 className="font-display text-base font-bold text-[#0F172A]">
               Optional BYOK AI Synthesizer
             </h3>
           </div>
-          <button type="button" onClick={onClose} className="text-slate-400 hover:text-white">
+          <button type="button" onClick={onClose} className="text-[#64748B] hover:text-[#0F172A] cursor-pointer">
             <X className="h-4 w-4" />
           </button>
         </div>
 
-        <p className="mt-3 text-xs leading-relaxed text-slate-400">
-          Nchedo already works out of the box using server-side Gemini 3.5 Flash (or deterministic grounding).
-          Optionally supply your own LLM key for this browser session only — it is kept strictly in memory,
-          never written to localStorage or disk, and CoinGecko Pro market data always runs server-side.
+        <p className="mt-3 text-xs leading-relaxed text-[#475569]">
+          Nchedo already works out of the box using server-side Gemini 3.5 Flash or deterministic grounding.
+          Optionally supply your own LLM key for this browser session only. It stays strictly in memory,
+          is never written to localStorage or disk, and CoinGecko Pro market data always runs server-side.
         </p>
 
         <form onSubmit={handleSave} className="mt-4 space-y-3.5">
           <div>
-            <label className="block text-xs font-medium text-slate-300 mb-1">Provider</label>
+            <label className="mb-1 block text-xs font-semibold text-[#0F172A]">Provider</label>
             <select
               value={provider}
               onChange={(e) => handleProviderChange(e.target.value)}
-              className="w-full rounded-lg border border-slate-700 bg-[#080E1B] px-3 py-2 text-sm text-slate-100 focus:border-sky-400 focus:outline-none"
+              className="w-full rounded-lg border border-[#CBD5E1] bg-[#F8FAFC] px-3 py-2 text-sm text-[#0F172A] focus:border-[#2563EB] focus:bg-white focus:outline-none"
             >
               {PROVIDERS.map((p) => (
                 <option key={p.id} value={p.id}>
@@ -69,29 +69,29 @@ export function ByokModal({ open, onClose, byok, onSave }) {
           </div>
 
           <div>
-            <label className="block text-xs font-medium text-slate-300 mb-1">Model ID</label>
+            <label className="mb-1 block text-xs font-semibold text-[#0F172A]">Model ID</label>
             <input
               type="text"
               value={model}
               onChange={(e) => setModel(e.target.value)}
-              className="w-full rounded-lg border border-slate-700 bg-[#080E1B] px-3 py-2 font-mono text-xs text-slate-100 focus:border-sky-400 focus:outline-none"
+              className="w-full rounded-lg border border-[#CBD5E1] bg-[#F8FAFC] px-3 py-2 font-mono text-xs text-[#0F172A] focus:border-[#2563EB] focus:bg-white focus:outline-none"
             />
           </div>
 
           <div>
-            <label className="block text-xs font-medium text-slate-300 mb-1">API Key (RAM Only)</label>
+            <label className="mb-1 block text-xs font-semibold text-[#0F172A]">API Key (RAM Only)</label>
             <input
               type="password"
               value={apiKey}
               onChange={(e) => setApiKey(e.target.value)}
               placeholder="Leave blank to use Nchedo server default"
-              className="w-full rounded-lg border border-slate-700 bg-[#080E1B] px-3 py-2 font-mono text-xs text-slate-100 placeholder:text-slate-500 focus:border-sky-400 focus:outline-none"
+              className="w-full rounded-lg border border-[#CBD5E1] bg-[#F8FAFC] px-3 py-2 font-mono text-xs text-[#0F172A] placeholder:text-[#94A3B8] focus:border-[#2563EB] focus:bg-white focus:outline-none"
             />
           </div>
 
-          <div className="flex items-start gap-2 rounded-lg border border-amber-500/25 bg-amber-500/10 p-2.5 text-[11px] text-amber-200">
-            <ShieldAlert className="h-4 w-4 shrink-0 text-amber-400 mt-0.5" />
-            <span>Hard policy decisions (BLOCKED / INTERCEPTED / APPROVED) are always enforced deterministically — never delegated to any LLM.</span>
+          <div className="flex items-start gap-2 rounded-xl border border-amber-200 bg-amber-50 p-3 text-[11px] text-amber-800">
+            <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" />
+            <span>Hard policy decisions (BLOCKED, INTERCEPTED, APPROVED) are always enforced deterministically and never delegated to any LLM.</span>
           </div>
 
           <div className="flex items-center justify-end gap-2 pt-2">
@@ -103,14 +103,14 @@ export function ByokModal({ open, onClose, byok, onSave }) {
                   onSave(null);
                   onClose();
                 }}
-                className="rounded-lg border border-rose-500/40 bg-rose-500/10 px-3 py-2 text-xs font-medium text-rose-300 hover:bg-rose-500/20"
+                className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-semibold text-rose-700 hover:bg-rose-100 cursor-pointer"
               >
                 Clear Key
               </button>
             )}
             <button
               type="submit"
-              className="rounded-lg bg-sky-500 px-4 py-2 text-xs font-semibold text-slate-950 hover:bg-sky-400"
+              className="rounded-lg bg-[#2563EB] px-4 py-2 text-xs font-semibold text-white hover:bg-[#1D4ED8] cursor-pointer"
             >
               Save for Session
             </button>

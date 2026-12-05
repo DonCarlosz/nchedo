@@ -29,7 +29,7 @@ export function attachOnchainReceiptToRun(runId, receipt) {
  * Mode A: Autonomous 5-Step Solana Trade Firewall Agent.
  * Inspects any proposed agent swap against live CoinGecko security, LP-stripped whale share,
  * RWA issuer awareness, live Jupiter vs. CoinGecko quote truth, breaking AI Coin Insights,
- * and active policy guardrails — returning a strictly cited verdict with clickable [CG-x] pills.
+ * and active policy guardrails, returning a strictly cited verdict with clickable [CG-x] pills.
  */
 export async function runTradeFirewallAgent(
   cg,
@@ -117,7 +117,7 @@ export async function runTradeFirewallAgent(
     tool: 'token_safety_and_rwa_audit',
     status: targetSafety.assessment.verdict === 'BLOCKED' ? 'FLAGGED' : 'OK',
     latencyMs: Date.now() - t1,
-    summary: `Audited ${targetSafety.token.symbol} (${targetSafety.token.isRwa ? `Verified RWA: ${targetSafety.token.rwaIssuer?.name}` : 'SPL Token'}) — Liquidity $${targetSafety.market.totalReserveUsd.toLocaleString()}, Top-10 non-LP ${targetSafety.security.top10ExclLpPct}%, GT Score ${targetSafety.security.gtScore ?? 'N/A'}.`,
+    summary: `Audited ${targetSafety.token.symbol} (${targetSafety.token.isRwa ? `Verified RWA: ${targetSafety.token.rwaIssuer?.name}` : 'SPL Token'}): Liquidity $${targetSafety.market.totalReserveUsd.toLocaleString()}, Top-10 non-LP ${targetSafety.security.top10ExclLpPct}%, GT Score ${targetSafety.security.gtScore ?? 'N/A'}.`,
   });
 
   // STEP 2: CoinGecko Fair Market Truth vs. Live Jupiter Lite Execution Quote
@@ -164,10 +164,10 @@ export async function runTradeFirewallAgent(
     summary:
       matchedCatalysts.length > 0
         ? `Matched ${matchedCatalysts.length} live catalyst(s) from CoinGecko ${insightsRes.source} (latest: "${matchedCatalysts[0].title.slice(0, 80)}").`
-        : `Scanned ${rawCatalysts.length} live CoinGecko ${insightsRes.source} items — no active exploit/depeg headline matching ${targetSafety.token.symbol}.`,
+        : `Scanned ${rawCatalysts.length} live CoinGecko ${insightsRes.source} items: no active exploit or depeg headline matching ${targetSafety.token.symbol}.`,
   });
 
-  // STEP 4: Hard Policy Leash Enforcement (Deterministic — Never Delegated to LLM!)
+  // STEP 4: Hard Policy Leash Enforcement (Deterministic, Never Delegated to LLM!)
   const t4 = Date.now();
   const violatedRules = [];
 
@@ -227,7 +227,7 @@ export async function runTradeFirewallAgent(
     decisionReason = `Blocked by Nchedo Policy Leash (${violatedRules.length} rule violation${violatedRules.length > 1 ? 's' : ''}): ${violatedRules[0].detail}`;
   } else if (quoteCheck.inputValueUsd > activePolicy.humanApprovalAboveUsd) {
     decision = 'HUMAN_APPROVAL_REQUIRED';
-    decisionReason = `Passed all safety & quote checks, but trade size ($${quoteCheck.inputValueUsd.toFixed(2)}) exceeds your $${activePolicy.humanApprovalAboveUsd} autonomous leash — awaiting explicit human wallet signature.`;
+    decisionReason = `Passed all safety & quote checks, but trade size ($${quoteCheck.inputValueUsd.toFixed(2)}) exceeds your $${activePolicy.humanApprovalAboveUsd} autonomous leash. Awaiting explicit human wallet signature.`;
   }
 
   steps.push({
