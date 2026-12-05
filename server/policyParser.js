@@ -9,6 +9,29 @@ export const DEFAULT_NCHEDO_POLICY = {
   allowVerifiedRwaAuthorities: true,
 };
 
+function clampNum(val, min, max, fallback) {
+  const n = Number(val);
+  if (!Number.isFinite(n)) return fallback;
+  return Math.min(max, Math.max(min, n));
+}
+
+export function sanitizePolicy(raw = {}) {
+  const src = raw && typeof raw === 'object' ? raw : {};
+  return {
+    maxQuoteDivergencePct: Number(clampNum(src.maxQuoteDivergencePct, 0.1, 50, DEFAULT_NCHEDO_POLICY.maxQuoteDivergencePct).toFixed(2)),
+    minLiquidityUsd: Math.round(clampNum(src.minLiquidityUsd, 0, 10_000_000, DEFAULT_NCHEDO_POLICY.minLiquidityUsd)),
+    maxTop10ExclLpPct: Number(clampNum(src.maxTop10ExclLpPct, 5, 100, DEFAULT_NCHEDO_POLICY.maxTop10ExclLpPct).toFixed(1)),
+    maxDevHoldPct: Number(clampNum(src.maxDevHoldPct, 0, 100, DEFAULT_NCHEDO_POLICY.maxDevHoldPct).toFixed(1)),
+    humanApprovalAboveUsd: Math.round(clampNum(src.humanApprovalAboveUsd, 1, 10_000_000, DEFAULT_NCHEDO_POLICY.humanApprovalAboveUsd)),
+    minStablecoinRunwayPct: Number(clampNum(src.minStablecoinRunwayPct, 0, 100, DEFAULT_NCHEDO_POLICY.minStablecoinRunwayPct).toFixed(1)),
+    maxSingleVolatileTokenPct: Number(clampNum(src.maxSingleVolatileTokenPct, 5, 100, DEFAULT_NCHEDO_POLICY.maxSingleVolatileTokenPct).toFixed(1)),
+    allowVerifiedRwaAuthorities:
+      src.allowVerifiedRwaAuthorities === undefined
+        ? DEFAULT_NCHEDO_POLICY.allowVerifiedRwaAuthorities
+        : Boolean(src.allowVerifiedRwaAuthorities),
+  };
+}
+
 const WORD_NUMBERS = {
   zero: 0, one: 1, two: 2, three: 3, four: 4, five: 5,
   six: 6, seven: 7, eight: 8, nine: 9, ten: 10,
@@ -37,8 +60,9 @@ function normalizeSpokenNumbers(input) {
  * Converts natural speech/text guardrails into enforceable Nchedo Firewall & Treasury limits.
  */
 export function parseNaturalPolicy(text, basePolicy = DEFAULT_NCHEDO_POLICY) {
-  const policy = { ...basePolicy };
-  const normalized = normalizeSpokenNumbers(text);
+  const safeInput = String(text || '').slice(0, 1000);
+  const policy = sanitizePolicy(basePolicy);
+  const normalized = normalizeSpokenNumbers(safeInput);
   const matchedClauses = [];
 
   // 1. Quote divergence / slippage cap (e.g. "differs more than 2%", "slippage over 3%")
@@ -100,8 +124,8 @@ export function parseNaturalPolicy(text, basePolicy = DEFAULT_NCHEDO_POLICY) {
   }
 
   return {
-    rawInput: String(text || ''),
-    policy,
+    rawInput: safeInput,
+    policy: sanitizePolicy(policy),
     matchedClauses,
   };
 }

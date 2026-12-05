@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Nchedo MCP Server — Installable Model Context Protocol (stdio) server for Claude Code,
+ * Nchedo MCP Server: Installable Model Context Protocol (stdio) server for Claude Code,
  * Cursor, Codex, Antigravity, and Solana Agent Kit agents.
  *
  * Exposes 4 live CoinGecko + Jupiter Solana guardrail tools:
@@ -45,7 +45,7 @@ server.tool(
   {
     inputMint: z.string().default(WRAPPED_SOL_MINT).describe('Solana input token mint address'),
     outputMint: z.string().default(USDC_MINT).describe('Solana output token mint address'),
-    inputAmountUi: z.number().positive().default(1).describe('Human-readable input token amount'),
+    inputAmountUi: z.number().positive().max(1_000_000).default(1).describe('Human-readable input token amount'),
     maxQuoteDivergencePct: z.number().positive().optional().describe('Max allowed Jupiter vs CoinGecko spread %'),
     minLiquidityUsd: z.number().nonnegative().optional().describe('Minimum required USD pool liquidity'),
     humanApprovalAboveUsd: z.number().nonnegative().optional().describe('Require human approval above this USD value'),
@@ -103,7 +103,7 @@ server.tool(
   'nchedo_compile_policy',
   'Compiles plain-English trading & treasury safety rules into a deterministic, enforceable Nchedo JSON policy.',
   {
-    rulesText: z.string().min(5).describe('Plain-English policy rules'),
+    rulesText: z.string().min(5).max(1000).describe('Plain-English policy rules'),
   },
   async ({ rulesText }) => {
     const compiled = parseNaturalPolicy(rulesText);

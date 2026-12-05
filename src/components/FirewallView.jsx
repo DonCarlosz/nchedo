@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   Activity,
   AlertOctagon,
@@ -17,6 +17,8 @@ import {
 } from 'lucide-react';
 import { api } from '../lib/api.js';
 import { signAndSendBase64DevnetTx } from '../lib/wallet.js';
+import { useLivePolling } from '../lib/useLivePolling.js';
+import { LivePulseBar } from './LivePulseBar.jsx';
 import { CitedMemo } from './CitedMemo.jsx';
 
 const SOL_MINT = 'So11111111111111111111111111111111111111112';
@@ -77,34 +79,81 @@ export function FirewallView({
   const [attestError, setAttestError] = useState('');
   const [attestReceipt, setAttestReceipt] = useState(null);
 
-  const executeFirewall = async (override = null) => {
-    setLoading(true);
-    setError('');
-    setAttestError('');
-    setAttestReceipt(null);
+  const reqIdRef = useRef(0);
+  const lastParamsRef = useRef(null);
+  const resultRef = useRef(null);
+  resultRef.current = result;
+
+  const executeFirewall = async (override = null, { silent = false } = {}) => {
+    const reqId = ++reqIdRef.current;
+    const baseParams = {
+      inputMint: override?.inputMint ?? inputMint,
+      outputMint: override?.outputMint ?? outputMint,
+      inputAmountUi: Number(override?.inputAmountUi ?? inputAmountUi),
+      simulatedBadQuotePct:
+        override !== null
+          ? override.simulatedBadQuotePct
+          : simulatedBadQuotePct !== ''
+            ? Number(simulatedBadQuotePct)
+            : null,
+    };
+
+    if (!silent) {
+      setLoading(true);
+      setError('');
+      setAttestError('');
+      setAttestReceipt(null);
+      lastParamsRef.current = baseParams;
+    }
+
     try {
-      const payload = {
-        inputMint: override?.inputMint ?? inputMint,
-        outputMint: override?.outputMint ?? outputMint,
-        inputAmountUi: Number(override?.inputAmountUi ?? inputAmountUi),
-        simulatedBadQuotePct:
-          override !== null
-            ? override.simulatedBadQuotePct
-            : simulatedBadQuotePct !== ''
-              ? Number(simulatedBadQuotePct)
-              : null,
+      const data = await api.runFirewall({
+        ...baseParams,
         policy,
         byok,
-      };
-      const data = await api.runFirewall(payload);
-      setResult(data);
-      onRunCompleted?.();
+        skipLlm: silent,
+      });
+      if (reqId !== reqIdRef.current) return false;
+
+      if (silent && resultRef.current) {
+        // If live market shift flipped the verdict, trigger a full grounded memo re-synthesis
+        if (data.decision !== resultRef.current.decision) {
+          executeFirewall(baseParams, { silent: false });
+          return true;
+        }
+        setResult((prev) =>
+          prev
+            ? {
+                ...data,
+                runId: prev.runId,
+                groundedMemo: prev.groundedMemo,
+              }
+            : data
+        );
+      } else {
+        setResult(data);
+        livePoll.markUpdated();
+        onRunCompleted?.();
+      }
+      return true;
     } catch (err) {
-      setError(err.message || 'Firewall agent failed.');
+      if (reqId !== reqIdRef.current) return false;
+      if (!silent) setError(err.message || 'Firewall agent failed.');
+      return false;
     } finally {
-      setLoading(false);
+      if (!silent && reqId === reqIdRef.current) {
+        setLoading(false);
+      }
     }
   };
+
+  const livePoll = useLivePolling(
+    () => (lastParamsRef.current ? executeFirewall(lastParamsRef.current, { silent: true }) : false),
+    {
+      intervalMs: 30_000,
+      enabled: Boolean(result && lastParamsRef.current && !loading && !attesting),
+    }
+  );
 
   useEffect(() => {
     if (initialMint) {
@@ -215,15 +264,28 @@ export function FirewallView({
               Test safe blue-chips, verified RWA stocks, spend-leash interception, poisoned quotes, or a live thin new pool.
             </p>
           </div>
-          <button
-            type="button"
-            disabled={loading || loadingFresh}
-            onClick={handleLiveRiskyPool}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-rose-200 bg-rose-50 px-4 py-2 text-xs font-bold text-rose-700 transition hover:bg-rose-100 disabled:opacity-50 cursor-pointer"
-          >
-            <Flame className="h-3.5 w-3.5 text-rose-600" />
-            {loadingFresh ? 'Scanning Solana New Pools...' : 'Test Live Risky New Pool'}
-          </button>
+          <div className="flex flex-wrap items-center gap-2.5">
+            {result && (
+              <LivePulseBar
+                label="Live Firewall Truth"
+                intervalSec={30}
+                isSyncing={livePoll.isSyncing}
+                paused={livePoll.paused}
+                secondsAgo={livePoll.secondsAgo}
+                onTogglePause={livePoll.togglePaused}
+                onRefreshNow={livePoll.triggerSync}
+              />
+            )}
+            <button
+              type="button"
+              disabled={loading || loadingFresh}
+              onClick={handleLiveRiskyPool}
+              className="inline-flex items-center gap-1.5 rounded-xl border border-rose-200 bg-rose-50 px-4 py-2 text-xs font-bold text-rose-700 transition hover:bg-rose-100 disabled:opacity-50 cursor-pointer"
+            >
+              <Flame className="h-3.5 w-3.5 text-rose-600" />
+              {loadingFresh ? 'Scanning Solana New Pools...' : 'Test Live Risky New Pool'}
+            </button>
+          </div>
         </div>
 
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">

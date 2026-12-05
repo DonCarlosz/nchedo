@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   AlertTriangle,
   CheckCircle2,
@@ -11,6 +11,8 @@ import {
   ShieldAlert,
 } from 'lucide-react';
 import { api } from '../lib/api.js';
+import { useLivePolling } from '../lib/useLivePolling.js';
+import { LivePulseBar } from './LivePulseBar.jsx';
 import { CitedMemo } from './CitedMemo.jsx';
 
 function statusBadge(status) {
@@ -38,27 +40,71 @@ export function TreasuryView({
   const [result, setResult] = useState(null);
   const [copied, setCopied] = useState(false);
   const [showAllBreaches, setShowAllBreaches] = useState(false);
+  const reqIdRef = useRef(0);
+  const activeWalletRef = useRef('');
+  const resultRef = useRef(null);
+  resultRef.current = result;
 
-  const runAudit = async (addrOverride) => {
+  const runAudit = async (addrOverride, { silent = false } = {}) => {
     const target = (addrOverride ?? walletAddress).trim();
-    if (!target) return;
-    setLoading(true);
-    setError('');
-    setCopied(false);
+    if (!target) return false;
+    const reqId = ++reqIdRef.current;
+
+    if (!silent) {
+      setLoading(true);
+      setError('');
+      setCopied(false);
+      setShowAllBreaches(false);
+      activeWalletRef.current = target;
+    }
+
     try {
       const data = await api.runTreasury({
         walletAddress: target,
         policy,
         byok,
+        skipLlm: silent,
       });
-      setResult(data);
-      onRunCompleted?.();
+      if (reqId !== reqIdRef.current) return false;
+
+      if (silent && resultRef.current) {
+        if (data.status !== resultRef.current.status) {
+          runAudit(target, { silent: false });
+          return true;
+        }
+        setResult((prev) =>
+          prev
+            ? {
+                ...data,
+                runId: prev.runId,
+                groundedMemo: prev.groundedMemo,
+              }
+            : data
+        );
+      } else {
+        setResult(data);
+        livePoll.markUpdated();
+        onRunCompleted?.();
+      }
+      return true;
     } catch (err) {
-      setError(err.message || 'Treasury audit failed.');
+      if (reqId !== reqIdRef.current) return false;
+      if (!silent) setError(err.message || 'Treasury audit failed.');
+      return false;
     } finally {
-      setLoading(false);
+      if (!silent && reqId === reqIdRef.current) {
+        setLoading(false);
+      }
     }
   };
+
+  const livePoll = useLivePolling(
+    () => (activeWalletRef.current ? runAudit(activeWalletRef.current, { silent: true }) : false),
+    {
+      intervalMs: 45_000,
+      enabled: Boolean(result && activeWalletRef.current && !loading),
+    }
+  );
 
   useEffect(() => {
     if (initialWallet) {
@@ -101,6 +147,17 @@ export function TreasuryView({
               Audits real Solana wallet balances and PnL via CoinGecko, filters unpriced spam tokens, checks runway and concentration breaches, and drafts liquidity-capped Squads v4 rebalance proposals.
             </p>
           </div>
+          {result && (
+            <LivePulseBar
+              label="Live Treasury Watch"
+              intervalSec={45}
+              isSyncing={livePoll.isSyncing}
+              paused={livePoll.paused}
+              secondsAgo={livePoll.secondsAgo}
+              onTogglePause={livePoll.togglePaused}
+              onRefreshNow={livePoll.triggerSync}
+            />
+          )}
         </div>
 
         <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-3">

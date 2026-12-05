@@ -4,15 +4,24 @@ import {
   WRAPPED_SOL_MINT,
   ProvenanceCollector,
   analyzeTokenSafety,
+  assertValidSolanaAddress,
   auditSolanaTreasury,
   buildSiblingLinks,
   generateGrounded,
   getComputedFieldDisclaimer,
   verifySwapQuote,
 } from './qelvo/index.js';
-import { DEFAULT_NCHEDO_POLICY } from './policyParser.js';
+import { DEFAULT_NCHEDO_POLICY, sanitizePolicy } from './policyParser.js';
 
 const auditLog = [];
+const MAX_AUDIT_LOG = 100;
+
+function pushAuditEntry(entry) {
+  auditLog.unshift(entry);
+  if (auditLog.length > MAX_AUDIT_LOG) {
+    auditLog.length = MAX_AUDIT_LOG;
+  }
+}
 
 export function getAuditLog() {
   return auditLog.slice(0, 30);
@@ -41,16 +50,21 @@ export async function runTradeFirewallAgent(
     policy = DEFAULT_NCHEDO_POLICY,
     simulatedBadQuotePct = null,
     byok = null,
+    skipLlm = false,
   }
 ) {
+  const cleanInputMint = assertValidSolanaAddress(inputMint, 'inputMint');
+  const cleanOutputMint = assertValidSolanaAddress(outputMint, 'outputMint');
   const runId = `nch-${crypto.randomBytes(3).toString('hex')}`;
   const provenance = new ProvenanceCollector('Nchedo');
-  const activePolicy = { ...DEFAULT_NCHEDO_POLICY, ...(policy || {}) };
+  const activePolicy = sanitizePolicy(policy);
   const steps = [];
 
   // Identify which leg is the target long-tail token to audit deeply (prefer non-SOL/non-USDC leg)
   const targetMint =
-    outputMint !== USDC_MINT && outputMint !== WRAPPED_SOL_MINT ? outputMint : inputMint;
+    cleanOutputMint !== USDC_MINT && cleanOutputMint !== WRAPPED_SOL_MINT ? cleanOutputMint : cleanInputMint;
+  inputMint = cleanInputMint;
+  outputMint = cleanOutputMint;
 
   // STEP 1: Deep Token Security & RWA Issuer Audit
   const t1 = Date.now();
@@ -238,44 +252,55 @@ export async function runTradeFirewallAgent(
     summary: decisionReason,
   });
 
-  // STEP 5: Strictly Grounded Cited Memo via Gemini 3.5 Flash (or BYOK / deterministic fallback)
+  // STEP 5: Strictly Grounded Cited Memo via Gemini 3.5 Flash (skipped on silent background live ticks to save quota)
   const t5 = Date.now();
   const provEnvelope = provenance.toEnvelope();
   const cgCallId = provEnvelope.citations.find((c) => c.provider === 'coingecko')?.callId || 'CG-1';
   const jupCallId = provEnvelope.citations.find((c) => c.provider === 'jupiter')?.callId || cgCallId;
 
-  const memoResult = await generateGrounded({
-    taskPrompt: `You are Nchedo, a strictly grounded Solana trade firewall agent.
+  let memoResult = null;
+  if (skipLlm) {
+    steps.push({
+      step: 5,
+      tool: 'synthesize_cited_memo',
+      status: 'OK',
+      latencyMs: Date.now() - t5,
+      summary: `Live background sync verified ${provEnvelope.totalCalls} live API calls (preserved cited memo).`,
+    });
+  } else {
+    memoResult = await generateGrounded({
+      taskPrompt: `You are Nchedo, a strictly grounded Solana trade firewall agent.
 Write a crisp 2-3 sentence verdict explaining why this proposed swap (${inputAmountUi} ${inputSymbol} -> ${outputSymbol}) received decision "${decision}".
 MANDATORY: Attach exact inline citation tags like [CG-1], [CG-2], [${jupCallId}] from provenance.citations after every numeric figure (price, liquidity, top-10 %, GT score, divergence %). Do NOT invent any number.`,
-    verifiedContext: {
-      swap: { inputAmountUi, inputSymbol, outputSymbol, inputValueUsd: quoteCheck.inputValueUsd },
-      decision,
-      violatedRules,
-      token: targetSafety.token,
-      market: targetSafety.market,
-      security: targetSafety.security,
-      quote: {
-        expectedOutputUi: quoteCheck.expectedOutputUi,
-        quotedOutputUi: quoteCheck.quotedOutputUi,
-        divergencePct: quoteCheck.divergencePct,
-        priceImpactPct: quoteCheck.priceImpactPct,
+      verifiedContext: {
+        swap: { inputAmountUi, inputSymbol, outputSymbol, inputValueUsd: quoteCheck.inputValueUsd },
+        decision,
+        violatedRules,
+        token: targetSafety.token,
+        market: targetSafety.market,
+        security: targetSafety.security,
+        quote: {
+          expectedOutputUi: quoteCheck.expectedOutputUi,
+          quotedOutputUi: quoteCheck.quotedOutputUi,
+          divergencePct: quoteCheck.divergencePct,
+          priceImpactPct: quoteCheck.priceImpactPct,
+        },
+        matchedCatalysts: matchedCatalysts.slice(0, 2),
+        provenance: provEnvelope,
       },
-      matchedCatalysts: matchedCatalysts.slice(0, 2),
-      provenance: provEnvelope,
-    },
-    byok,
-    fallbackFn: () =>
-      `Nchedo verdict: ${decision}. ${targetSafety.token.symbol} trades at $${targetSafety.market.priceUsd} with $${targetSafety.market.totalReserveUsd.toLocaleString()} pool liquidity [${cgCallId}] and ${targetSafety.security.top10ExclLpPct}% top-10 non-LP concentration [${cgCallId}]. Live quote spread vs. CoinGecko fair price is ${quoteCheck.divergencePct ?? 'N/A'}% [${jupCallId}].`,
-  });
+      byok,
+      fallbackFn: () =>
+        `Nchedo verdict: ${decision}. ${targetSafety.token.symbol} trades at $${targetSafety.market.priceUsd} with $${targetSafety.market.totalReserveUsd.toLocaleString()} pool liquidity [${cgCallId}] and ${targetSafety.security.top10ExclLpPct}% top-10 non-LP concentration [${cgCallId}]. Live quote spread vs. CoinGecko fair price is ${quoteCheck.divergencePct ?? 'N/A'}% [${jupCallId}].`,
+    });
 
-  steps.push({
-    step: 5,
-    tool: 'synthesize_cited_memo',
-    status: 'OK',
-    latencyMs: Date.now() - t5,
-    summary: `Generated grounded verdict via ${memoResult.model} (${memoResult.mode}) citing ${provEnvelope.totalCalls} live API calls.`,
-  });
+    steps.push({
+      step: 5,
+      tool: 'synthesize_cited_memo',
+      status: 'OK',
+      latencyMs: Date.now() - t5,
+      summary: `Generated grounded verdict via ${memoResult.model} (${memoResult.mode}) citing ${provEnvelope.totalCalls} live API calls.`,
+    });
+  }
 
   const siblingLinks = buildSiblingLinks({
     mint: targetMint,
@@ -285,7 +310,7 @@ MANDATORY: Attach exact inline citation tags like [CG-1], [CG-2], [${jupCallId}]
       verdict: decision,
       mint: targetMint,
       symbol: targetSafety.token.symbol,
-      headline: memoResult.output.slice(0, 220),
+      headline: (memoResult?.output || decisionReason).slice(0, 220),
       stats: [
         { label: 'Decision', value: decision.replace(/_/g, ' ') },
         { label: 'Liquidity', value: `$${targetSafety.market.totalReserveUsd.toLocaleString()}` },
@@ -298,6 +323,7 @@ MANDATORY: Attach exact inline citation tags like [CG-1], [CG-2], [${jupCallId}]
   const result = {
     runId,
     timestamp: new Date().toISOString(),
+    liveRefresh: Boolean(skipLlm),
     swap: {
       inputMint,
       outputMint,
@@ -323,29 +349,33 @@ MANDATORY: Attach exact inline citation tags like [CG-1], [CG-2], [${jupCallId}]
       assessment: targetSafety.assessment,
     },
     catalysts: matchedCatalysts.slice(0, 3),
-    groundedMemo: {
-      text: memoResult.output,
-      model: memoResult.model,
-      provider: memoResult.provider,
-      mode: memoResult.mode,
-    },
+    groundedMemo: memoResult
+      ? {
+          text: memoResult.output,
+          model: memoResult.model,
+          provider: memoResult.provider,
+          mode: memoResult.mode,
+        }
+      : null,
     steps,
     siblingLinks,
     computedDisclaimer: getComputedFieldDisclaimer('Nchedo'),
     provenance: provEnvelope,
   };
 
-  auditLog.unshift({
-    runId,
-    timestamp: result.timestamp,
-    type: 'TRADE_FIREWALL',
-    pair: `${inputAmountUi} ${inputSymbol} -> ${outputSymbol}`,
-    valueUsd: quoteCheck.inputValueUsd,
-    decision,
-    divergencePct: quoteCheck.divergencePct,
-    callsCount: provEnvelope.totalCalls,
-    onchainReceipt: null,
-  });
+  if (!skipLlm) {
+    pushAuditEntry({
+      runId,
+      timestamp: result.timestamp,
+      type: 'TRADE_FIREWALL',
+      pair: `${inputAmountUi} ${inputSymbol} -> ${outputSymbol}`,
+      valueUsd: quoteCheck.inputValueUsd,
+      decision,
+      divergencePct: quoteCheck.divergencePct,
+      callsCount: provEnvelope.totalCalls,
+      onchainReceipt: null,
+    });
+  }
 
   return result;
 }
@@ -357,19 +387,21 @@ MANDATORY: Attach exact inline citation tags like [CG-1], [CG-2], [${jupCallId}]
  */
 export async function runTreasuryGuardianAgent(
   cg,
-  { walletAddress, policy = DEFAULT_NCHEDO_POLICY, byok = null }
+  { walletAddress, policy = DEFAULT_NCHEDO_POLICY, byok = null, skipLlm = false }
 ) {
+  const cleanWallet = assertValidSolanaAddress(walletAddress, 'wallet / Squads vault address');
   const runId = `trs-${crypto.randomBytes(3).toString('hex')}`;
   const provenance = new ProvenanceCollector('Nchedo');
+  const cleanPolicy = sanitizePolicy(policy);
   const activePolicy = {
-    minStablecoinRunwayPct: policy?.minStablecoinRunwayPct ?? DEFAULT_NCHEDO_POLICY.minStablecoinRunwayPct,
-    maxSingleVolatileTokenPct: policy?.maxSingleVolatileTokenPct ?? DEFAULT_NCHEDO_POLICY.maxSingleVolatileTokenPct,
-    minPoolLiquidityUsd: policy?.minLiquidityUsd ?? DEFAULT_NCHEDO_POLICY.minLiquidityUsd,
+    minStablecoinRunwayPct: cleanPolicy.minStablecoinRunwayPct,
+    maxSingleVolatileTokenPct: cleanPolicy.maxSingleVolatileTokenPct,
+    minPoolLiquidityUsd: cleanPolicy.minLiquidityUsd,
     maxPoolExitSharePct: 5,
   };
 
   const [treasury, insightsRes] = await Promise.all([
-    auditSolanaTreasury(cg, walletAddress, { policy: activePolicy, appName: 'Nchedo', provenance }),
+    auditSolanaTreasury(cg, cleanWallet, { policy: activePolicy, appName: 'Nchedo', provenance }),
     cg.getInsightsWithFallback({ perPage: 12, provenance }),
   ]);
 
@@ -406,32 +438,34 @@ export async function runTreasuryGuardianAgent(
   const provEnvelope = provenance.toEnvelope();
   const cgCallId = provEnvelope.citations[0]?.callId || 'CG-1';
 
-  const memoResult = await generateGrounded({
-    taskPrompt: `You are Nchedo, an autonomous Solana Squads DAO Treasury Risk Agent.
+  const memoResult = skipLlm
+    ? null
+    : await generateGrounded({
+        taskPrompt: `You are Nchedo, an autonomous Solana Squads DAO Treasury Risk Agent.
 Write a crisp 2-3 sentence executive briefing for DAO signers summarizing wallet value, stablecoin runway %, policy breaches, and recommended liquidity-capped Squads rebalance action (if any).
 MANDATORY: Attach exact inline citation tags [CG-1], [CG-2] from provenance.citations after every figure. Never invent numbers.`,
-    verifiedContext: {
-      summary: treasury.summary,
-      status: treasury.status,
-      policy: activePolicy,
-      breaches: treasury.breaches,
-      proposedActions: treasury.proposedActions,
-      topHoldings: treasury.holdings.slice(0, 5),
-      relevantInsights,
-      provenance: provEnvelope,
-    },
-    byok,
-    fallbackFn: () =>
-      `Treasury holds $${treasury.summary.totalVerifiedValueUsd.toLocaleString()} across ${treasury.summary.holdingsCount} verified Solana positions with ${treasury.summary.stablecoinRunwayPct}% stablecoin runway [${cgCallId}]. Status: ${treasury.status} (${treasury.breaches.length} policy breach(es)).`,
-  });
+        verifiedContext: {
+          summary: treasury.summary,
+          status: treasury.status,
+          policy: activePolicy,
+          breaches: treasury.breaches,
+          proposedActions: treasury.proposedActions,
+          topHoldings: treasury.holdings.slice(0, 5),
+          relevantInsights,
+          provenance: provEnvelope,
+        },
+        byok,
+        fallbackFn: () =>
+          `Treasury holds $${treasury.summary.totalVerifiedValueUsd.toLocaleString()} across ${treasury.summary.holdingsCount} verified Solana positions with ${treasury.summary.stablecoinRunwayPct}% stablecoin runway [${cgCallId}]. Status: ${treasury.status} (${treasury.breaches.length} policy breach(es)).`,
+      });
 
   const siblingLinks = buildSiblingLinks({
-    wallet: walletAddress,
+    wallet: cleanWallet,
     source: 'nchedo',
     brief: {
       title: `Squads Treasury Audit: ${treasury.status}`,
       verdict: treasury.status,
-      headline: memoResult.output.slice(0, 220),
+      headline: (memoResult?.output || `Status: ${treasury.status} (${treasury.breaches.length} breaches).`).slice(0, 220),
       stats: [
         { label: 'Treasury Value', value: `$${treasury.summary.totalVerifiedValueUsd.toLocaleString()}` },
         { label: 'Stable Runway', value: `${treasury.summary.stablecoinRunwayPct}%` },
@@ -440,30 +474,35 @@ MANDATORY: Attach exact inline citation tags [CG-1], [CG-2] from provenance.cita
     },
   });
 
-  auditLog.unshift({
-    runId,
-    timestamp: new Date().toISOString(),
-    type: 'SQUADS_TREASURY',
-    pair: `${walletAddress.slice(0, 4)}...${walletAddress.slice(-4)} (${treasury.holdings.length} tokens)`,
-    valueUsd: treasury.summary.totalVerifiedValueUsd,
-    decision: treasury.status,
-    divergencePct: null,
-    callsCount: provEnvelope.totalCalls,
-    onchainReceipt: null,
-  });
+  if (!skipLlm) {
+    pushAuditEntry({
+      runId,
+      timestamp: new Date().toISOString(),
+      type: 'SQUADS_TREASURY',
+      pair: `${cleanWallet.slice(0, 4)}...${cleanWallet.slice(-4)} (${treasury.holdings.length} tokens)`,
+      valueUsd: treasury.summary.totalVerifiedValueUsd,
+      decision: treasury.status,
+      divergencePct: null,
+      callsCount: provEnvelope.totalCalls,
+      onchainReceipt: null,
+    });
+  }
 
   return {
     runId,
     timestamp: new Date().toISOString(),
+    liveRefresh: Boolean(skipLlm),
     ...treasury,
     relevantInsights,
     squadsProposal,
-    groundedMemo: {
-      text: memoResult.output,
-      model: memoResult.model,
-      provider: memoResult.provider,
-      mode: memoResult.mode,
-    },
+    groundedMemo: memoResult
+      ? {
+          text: memoResult.output,
+          model: memoResult.model,
+          provider: memoResult.provider,
+          mode: memoResult.mode,
+        }
+      : null,
     siblingLinks,
     provenance: provEnvelope,
   };
@@ -472,7 +511,7 @@ MANDATORY: Attach exact inline citation tags [CG-1], [CG-2] from provenance.cita
 /**
  * Mode C: Autonomous "Why Did It Move?" & Solana Pool Anomaly Watch Scanner.
  */
-export async function runAutonomousMarketWatch(cg, { byok = null } = {}) {
+export async function runAutonomousMarketWatch(cg, { byok = null, skipLlm = false } = {}) {
   const provenance = new ProvenanceCollector('Nchedo');
   const [moversRes, trendingRes, insightsRes] = await Promise.all([
     cg.getTopGainersLosers({ duration: '24h', provenance }),
@@ -497,20 +536,22 @@ export async function runAutonomousMarketWatch(cg, { byok = null } = {}) {
   const insights = (Array.isArray(insightsRes.data) ? insightsRes.data : []).slice(0, 5);
   const provEnvelope = provenance.toEnvelope();
 
-  const memoResult = await generateGrounded({
-    taskPrompt: `You are Nchedo's 24/7 autonomous "Why Did It Move?" Solana market catalyst watcher.
+  const memoResult = skipLlm
+    ? null
+    : await generateGrounded({
+        taskPrompt: `You are Nchedo's 24/7 autonomous "Why Did It Move?" Solana market catalyst watcher.
 Summarize today's biggest market move and top Solana trending pool shift in 2 crisp sentences, citing [CG-1], [CG-2], [CG-3] inline for every figure.`,
-    verifiedContext: {
-      topGainer: gainers[0] || null,
-      topLoser: losers[0] || null,
-      topSolanaPool: trendingPools[0] || null,
-      latestInsights: insights.slice(0, 3),
-      provenance: provEnvelope,
-    },
-    byok,
-    fallbackFn: () =>
-      `Top mover: ${gainers[0]?.name || 'N/A'} (${Number(gainers[0]?.usd_24h_change || 0).toFixed(1)}%) [CG-1]. Top trending Solana pool: ${trendingPools[0]?.name || 'N/A'} ($${(trendingPools[0]?.volume24hUsd || 0).toLocaleString()} 24h vol) [CG-2].`,
-  });
+        verifiedContext: {
+          topGainer: gainers[0] || null,
+          topLoser: losers[0] || null,
+          topSolanaPool: trendingPools[0] || null,
+          latestInsights: insights.slice(0, 3),
+          provenance: provEnvelope,
+        },
+        byok,
+        fallbackFn: () =>
+          `Top mover: ${gainers[0]?.name || 'N/A'} (${Number(gainers[0]?.usd_24h_change || 0).toFixed(1)}%) [CG-1]. Top trending Solana pool: ${trendingPools[0]?.name || 'N/A'} ($${(trendingPools[0]?.volume24hUsd || 0).toLocaleString()} 24h vol) [CG-2].`,
+      });
 
   const siblingLinks = buildSiblingLinks({
     mint: trendingPools[0]?.mint || null,
@@ -518,7 +559,7 @@ Summarize today's biggest market move and top Solana trending pool shift in 2 cr
     brief: {
       title: 'Nchedo Live Catalyst Watch',
       verdict: 'MARKET_ALERT',
-      headline: memoResult.output.slice(0, 220),
+      headline: (memoResult?.output || `Top trending pool: ${trendingPools[0]?.name || 'Solana'}`).slice(0, 220),
       stats: [
         { label: 'Top Gainer', value: `${gainers[0]?.symbol?.toUpperCase() || 'N/A'} +${Number(gainers[0]?.usd_24h_change || 0).toFixed(1)}%` },
         { label: 'Top Pool', value: trendingPools[0]?.name || 'Solana' },
@@ -528,15 +569,18 @@ Summarize today's biggest market move and top Solana trending pool shift in 2 cr
 
   return {
     timestamp: new Date().toISOString(),
+    liveRefresh: Boolean(skipLlm),
     gainers,
     losers,
     trendingPools,
     insights,
-    groundedBrief: {
-      text: memoResult.output,
-      model: memoResult.model,
-      mode: memoResult.mode,
-    },
+    groundedBrief: memoResult
+      ? {
+          text: memoResult.output,
+          model: memoResult.model,
+          mode: memoResult.mode,
+        }
+      : null,
     siblingLinks,
     computedDisclaimer: getComputedFieldDisclaimer('Nchedo'),
     provenance: provEnvelope,

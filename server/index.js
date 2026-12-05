@@ -10,10 +10,16 @@ import {
   RwaMintIndex,
   USDC_MINT,
   WRAPPED_SOL_MINT,
+  apiErrorHandler,
+  apiNotFoundHandler,
+  assertValidSolanaAddress,
+  createRateLimiter,
   getComputedFieldDisclaimer,
   loadLocalEnv,
+  sanitizeText,
+  securityHeaders,
 } from './qelvo/index.js';
-import { DEFAULT_NCHEDO_POLICY, parseNaturalPolicy } from './policyParser.js';
+import { DEFAULT_NCHEDO_POLICY, parseNaturalPolicy, sanitizePolicy } from './policyParser.js';
 import {
   attachOnchainReceiptToRun,
   getAuditLog,
@@ -131,8 +137,13 @@ function extractSafeByok(raw) {
 }
 
 const app = express();
+app.use(securityHeaders());
 app.use(cors());
-app.use(express.json({ limit: '1mb' }));
+app.use(express.json({ limit: '128kb' }));
+
+const apiLimiter = createRateLimiter({ windowMs: 60_000, max: 120, label: 'Nchedo API' });
+const agentLimiter = createRateLimiter({ windowMs: 60_000, max: 35, label: 'Nchedo Agent' });
+app.use('/api', apiLimiter);
 
 app.get('/api/health', (req, res) => {
   res.json({
@@ -180,7 +191,7 @@ app.post('/api/policy/parse', (req, res) => {
   }
 });
 
-app.post('/api/agent/firewall', async (req, res) => {
+app.post('/api/agent/firewall', agentLimiter, async (req, res) => {
   try {
     const {
       inputMint = WRAPPED_SOL_MINT,
@@ -189,65 +200,86 @@ app.post('/api/agent/firewall', async (req, res) => {
       policy = DEFAULT_NCHEDO_POLICY,
       simulatedBadQuotePct = null,
       byok = null,
+      skipLlm = false,
     } = req.body || {};
 
     const amountNum = Number(inputAmountUi);
-    if (!Number.isFinite(amountNum) || amountNum <= 0) {
-      return res.status(400).json({ error: 'inputAmountUi must be a positive number.' });
+    if (!Number.isFinite(amountNum) || amountNum <= 0 || amountNum > 1_000_000) {
+      return res.status(400).json({ error: 'inputAmountUi must be greater than 0 and at most 1,000,000.' });
     }
-    if (!String(inputMint).trim() || !String(outputMint).trim()) {
-      return res.status(400).json({ error: 'Both inputMint and outputMint are required.' });
+
+    let cleanIn;
+    let cleanOut;
+    try {
+      cleanIn = assertValidSolanaAddress(inputMint, 'inputMint');
+      cleanOut = assertValidSolanaAddress(outputMint, 'outputMint');
+    } catch (addrErr) {
+      return res.status(400).json({ error: addrErr.message });
+    }
+
+    let simPct = null;
+    if (simulatedBadQuotePct !== null && simulatedBadQuotePct !== '') {
+      const parsed = Number(simulatedBadQuotePct);
+      if (!Number.isFinite(parsed) || parsed < 0 || parsed > 99) {
+        return res.status(400).json({ error: 'simulatedBadQuotePct must be between 0 and 99.' });
+      }
+      simPct = parsed;
     }
 
     const result = await runTradeFirewallAgent(cg, rwaIndex, {
-      inputMint: String(inputMint).trim(),
-      outputMint: String(outputMint).trim(),
+      inputMint: cleanIn,
+      outputMint: cleanOut,
       inputAmountUi: amountNum,
-      policy,
-      simulatedBadQuotePct:
-        simulatedBadQuotePct !== null && simulatedBadQuotePct !== '' && Number.isFinite(Number(simulatedBadQuotePct))
-          ? Number(simulatedBadQuotePct)
-          : null,
+      policy: sanitizePolicy(policy),
+      simulatedBadQuotePct: simPct,
       byok: extractSafeByok(byok),
+      skipLlm: Boolean(skipLlm),
     });
 
     res.json(result);
   } catch (err) {
-    res.status(500).json({ error: err.message || 'Trade Firewall agent execution failed.' });
+    const isClientErr = /invalid|must be|unsupported|required/i.test(err.message || '');
+    res.status(isClientErr ? 400 : 500).json({ error: err.message || 'Trade Firewall agent execution failed.' });
   }
 });
 
-app.post('/api/agent/treasury', async (req, res) => {
+app.post('/api/agent/treasury', agentLimiter, async (req, res) => {
   try {
-    const { walletAddress, policy = DEFAULT_NCHEDO_POLICY, byok = null } = req.body || {};
-    if (!walletAddress || String(walletAddress).trim().length < 32) {
-      return res.status(400).json({ error: 'Please provide a valid Solana wallet or Squads vault address.' });
+    const { walletAddress, policy = DEFAULT_NCHEDO_POLICY, byok = null, skipLlm = false } = req.body || {};
+    let cleanWallet;
+    try {
+      cleanWallet = assertValidSolanaAddress(walletAddress, 'wallet or Squads vault address');
+    } catch (addrErr) {
+      return res.status(400).json({ error: addrErr.message });
     }
 
     const result = await runTreasuryGuardianAgent(cg, {
-      walletAddress: String(walletAddress).trim(),
-      policy,
+      walletAddress: cleanWallet,
+      policy: sanitizePolicy(policy),
       byok: extractSafeByok(byok),
+      skipLlm: Boolean(skipLlm),
     });
 
     res.json(result);
   } catch (err) {
-    res.status(500).json({ error: err.message || 'Treasury Guardian audit failed.' });
+    const isClientErr = /invalid|must be|required/i.test(err.message || '');
+    res.status(isClientErr ? 400 : 500).json({ error: err.message || 'Treasury Guardian audit failed.' });
   }
 });
 
 async function handleWatch(req, res) {
   try {
     const byok = extractSafeByok(req.body?.byok || null);
-    const result = await runAutonomousMarketWatch(cg, { byok });
+    const skipLlm = Boolean(req.body?.skipLlm || req.query?.skipLlm === 'true');
+    const result = await runAutonomousMarketWatch(cg, { byok, skipLlm });
     res.json(result);
   } catch (err) {
     res.status(500).json({ error: err.message || 'Autonomous catalyst watch failed.' });
   }
 }
 
-app.get('/api/agent/watch', handleWatch);
-app.post('/api/agent/watch', handleWatch);
+app.get('/api/agent/watch', agentLimiter, handleWatch);
+app.post('/api/agent/watch', agentLimiter, handleWatch);
 
 app.get('/api/agent/fresh-risky-mint', async (req, res) => {
   try {
@@ -294,13 +326,14 @@ app.post('/api/solana/attest/prepare', async (req, res) => {
     if (!signerAddress || !runId || !decision) {
       return res.status(400).json({ error: 'signerAddress, runId, and decision are required.' });
     }
+    const cleanSigner = assertValidSolanaAddress(signerAddress, 'signerAddress');
     const prepared = await buildPolicyAttestationTx({
-      signerAddress: String(signerAddress).trim(),
-      runId: String(runId),
-      decision: String(decision),
-      pair: String(pair || 'SOL->TOKEN'),
-      divergencePct,
-      callsCount,
+      signerAddress: cleanSigner,
+      runId: sanitizeText(runId, 24),
+      decision: sanitizeText(decision, 32),
+      pair: sanitizeText(pair || 'SOL->TOKEN', 32),
+      divergencePct: Number.isFinite(Number(divergencePct)) ? Number(divergencePct) : 0,
+      callsCount: Number.isFinite(Number(callsCount)) ? Math.max(0, Math.min(999, Math.round(Number(callsCount)))) : 0,
     });
     res.json(prepared);
   } catch (err) {
@@ -314,14 +347,21 @@ app.post('/api/solana/attest/confirm', async (req, res) => {
     if (!runId || !signature) {
       return res.status(400).json({ error: 'runId and signature are required.' });
     }
-    const verification = await verifyDevnetSignature(String(signature).trim());
-    const updatedRun = attachOnchainReceiptToRun(String(runId), {
-      signature: String(signature).trim(),
+    const cleanSig = String(signature).trim();
+    const verification = await verifyDevnetSignature(cleanSig);
+    if (!verification.verified) {
+      return res.status(400).json({
+        error: `Attestation signature could not be verified on Solana Devnet (${verification.confirmationStatus}).`,
+        ...verification,
+      });
+    }
+    const updatedRun = attachOnchainReceiptToRun(sanitizeText(runId, 24), {
+      signature: cleanSig,
       ...verification,
     });
     res.json({
-      runId,
-      signature: String(signature).trim(),
+      runId: sanitizeText(runId, 24),
+      signature: cleanSig,
       ...verification,
       attachedToAuditLog: Boolean(updatedRun),
     });
@@ -339,6 +379,9 @@ if (fs.existsSync(distDir)) {
     res.sendFile(path.join(distDir, 'index.html'));
   });
 }
+
+app.use(apiNotFoundHandler);
+app.use(apiErrorHandler);
 
 app.listen(PORT, () => {
   console.log(`[Nchedo] API & Agent Server running at http://localhost:${PORT}`);

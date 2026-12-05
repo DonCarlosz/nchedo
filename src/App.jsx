@@ -243,6 +243,7 @@ export default function App() {
           <WatchAndMcpView
             byok={byok}
             auditRuns={auditRuns}
+            onRefreshAuditLog={refreshAuditLog}
             onInspectMintInFirewall={handleInspectMintFromWatch}
           />
         )}

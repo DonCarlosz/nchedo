@@ -34,11 +34,11 @@ export const api = {
       method: 'POST',
       body: JSON.stringify(payload),
     }),
-  runWatch: (byok = null) =>
-    byok?.apiKey
+  runWatch: (byok = null, { skipLlm = false } = {}) =>
+    byok?.apiKey || skipLlm
       ? request('/api/agent/watch', {
           method: 'POST',
-          body: JSON.stringify({ byok }),
+          body: JSON.stringify({ byok, skipLlm }),
         })
       : request('/api/agent/watch'),
   getFreshRiskyMint: () => request('/api/agent/fresh-risky-mint'),

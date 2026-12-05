@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   CheckCircle2,
   Copy,
@@ -12,6 +12,8 @@ import {
   TrendingUp,
 } from 'lucide-react';
 import { api } from '../lib/api.js';
+import { useLivePolling } from '../lib/useLivePolling.js';
+import { LivePulseBar } from './LivePulseBar.jsx';
 import { CitedMemo } from './CitedMemo.jsx';
 
 const MCP_CONFIG_SNIPPET = JSON.stringify(
@@ -31,27 +33,50 @@ const MCP_CONFIG_SNIPPET = JSON.stringify(
   2
 );
 
-export function WatchAndMcpView({ byok, auditRuns = [], onInspectMintInFirewall }) {
+export function WatchAndMcpView({ byok, auditRuns = [], onRefreshAuditLog, onInspectMintInFirewall }) {
   const [watchData, setWatchData] = useState(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [copiedMcp, setCopiedMcp] = useState(false);
+  const reqIdRef = useRef(0);
 
-  const loadWatch = async () => {
-    setLoading(true);
-    setError('');
+  const loadWatch = async ({ silent = false } = {}) => {
+    const reqId = ++reqIdRef.current;
+    if (!silent) {
+      setLoading(true);
+      setError('');
+    }
     try {
-      const data = await api.runWatch(byok);
-      setWatchData(data);
+      const data = await api.runWatch(byok, { skipLlm: silent });
+      if (reqId !== reqIdRef.current) return false;
+      if (silent) {
+        setWatchData((prev) =>
+          prev ? { ...data, groundedBrief: prev.groundedBrief } : data
+        );
+        onRefreshAuditLog?.();
+      } else {
+        setWatchData(data);
+        livePoll.markUpdated();
+      }
+      return true;
     } catch (err) {
-      setError(err.message || 'Failed to load live catalyst watch.');
+      if (reqId !== reqIdRef.current) return false;
+      if (!silent) setError(err.message || 'Failed to load live catalyst watch.');
+      return false;
     } finally {
-      setLoading(false);
+      if (!silent && reqId === reqIdRef.current) {
+        setLoading(false);
+      }
     }
   };
 
+  const livePoll = useLivePolling(() => loadWatch({ silent: true }), {
+    intervalMs: 45_000,
+    enabled: !loading,
+  });
+
   useEffect(() => {
-    loadWatch();
+    loadWatch({ silent: false });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -77,15 +102,26 @@ export function WatchAndMcpView({ byok, auditRuns = [], onInspectMintInFirewall 
               </p>
             </div>
           </div>
-          <button
-            type="button"
-            disabled={loading}
-            onClick={loadWatch}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-[#CBD5E1] bg-[#F8FAFC] px-4 py-2 text-xs font-semibold text-[#0F172A] transition hover:border-[#2563EB] disabled:opacity-50 cursor-pointer"
-          >
-            <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} />
-            {loading ? 'Scanning...' : 'Refresh Live Watch'}
-          </button>
+          <div className="flex flex-wrap items-center gap-2.5">
+            <LivePulseBar
+              label="Live Catalyst Feed"
+              intervalSec={45}
+              isSyncing={livePoll.isSyncing}
+              paused={livePoll.paused}
+              secondsAgo={livePoll.secondsAgo}
+              onTogglePause={livePoll.togglePaused}
+              onRefreshNow={livePoll.triggerSync}
+            />
+            <button
+              type="button"
+              disabled={loading}
+              onClick={() => loadWatch({ silent: false })}
+              className="inline-flex items-center gap-1.5 rounded-xl border border-[#CBD5E1] bg-[#F8FAFC] px-4 py-2 text-xs font-semibold text-[#0F172A] transition hover:border-[#2563EB] disabled:opacity-50 cursor-pointer"
+            >
+              <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} />
+              {loading ? 'Scanning...' : 'Refresh Live Watch'}
+            </button>
+          </div>
         </div>
 
         {error && (
