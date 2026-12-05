@@ -71,7 +71,7 @@ export function WatchAndMcpView({ byok, auditRuns = [], onRefreshAuditLog, onIns
   };
 
   const livePoll = useLivePolling(() => loadWatch({ silent: true }), {
-    intervalMs: 45_000,
+    intervalMs: 30_000,
     enabled: !loading,
   });
 
@@ -105,7 +105,7 @@ export function WatchAndMcpView({ byok, auditRuns = [], onRefreshAuditLog, onIns
           <div className="flex flex-wrap items-center gap-2.5">
             <LivePulseBar
               label="Live Catalyst Feed"
-              intervalSec={45}
+              intervalSec={30}
               isSyncing={livePoll.isSyncing}
               paused={livePoll.paused}
               secondsAgo={livePoll.secondsAgo}

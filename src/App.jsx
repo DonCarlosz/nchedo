@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { KeyRound, Landmark, Radar, Shield, Wallet } from 'lucide-react';
 import { api } from './lib/api.js';
+import { useLivePolling } from './lib/useLivePolling.js';
 import { connectSolanaWallet, disconnectSolanaWallet } from './lib/wallet.js';
 import { AttributionFooter, CoinGeckoBadge } from './components/CoinGeckoAttribution.jsx';
 import { PolicyLeashBar } from './components/PolicyLeashBar.jsx';
@@ -72,6 +73,8 @@ export default function App() {
 
     refreshAuditLog();
   }, []);
+
+  useLivePolling(refreshAuditLog, { intervalMs: 30_000, enabled: true });
 
   const handleCompilePolicy = async (text) => {
     setCompilingPolicy(true);

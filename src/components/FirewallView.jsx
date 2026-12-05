@@ -78,10 +78,14 @@ export function FirewallView({
   const [attesting, setAttesting] = useState(false);
   const [attestError, setAttestError] = useState('');
   const [attestReceipt, setAttestReceipt] = useState(null);
+  const [pricePulse, setPricePulse] = useState('');
 
   const reqIdRef = useRef(0);
   const lastParamsRef = useRef(null);
   const resultRef = useRef(null);
+  const prevPriceRef = useRef(null);
+  const policyKey = JSON.stringify(policy);
+  const prevPolicyKeyRef = useRef(policyKey);
   resultRef.current = result;
 
   const executeFirewall = async (override = null, { silent = false } = {}) => {
@@ -104,6 +108,7 @@ export function FirewallView({
       setAttestError('');
       setAttestReceipt(null);
       lastParamsRef.current = baseParams;
+      prevPriceRef.current = null;
     }
 
     try {
@@ -114,6 +119,13 @@ export function FirewallView({
         skipLlm: silent,
       });
       if (reqId !== reqIdRef.current) return false;
+
+      const nextPrice = data?.targetSafety?.market?.priceUsd;
+      if (silent && prevPriceRef.current != null && nextPrice != null && nextPrice !== prevPriceRef.current) {
+        setPricePulse(nextPrice > prevPriceRef.current ? 'up' : 'down');
+        setTimeout(() => setPricePulse(''), 1400);
+      }
+      if (nextPrice != null) prevPriceRef.current = nextPrice;
 
       if (silent && resultRef.current) {
         // If live market shift flipped the verdict, trigger a full grounded memo re-synthesis
@@ -150,10 +162,21 @@ export function FirewallView({
   const livePoll = useLivePolling(
     () => (lastParamsRef.current ? executeFirewall(lastParamsRef.current, { silent: true }) : false),
     {
-      intervalMs: 30_000,
+      intervalMs: 20_000,
       enabled: Boolean(result && lastParamsRef.current && !loading && !attesting),
     }
   );
+
+  // Immediately re-evaluate active swap whenever the user compiles or resets Policy Leash rules
+  useEffect(() => {
+    if (prevPolicyKeyRef.current !== policyKey) {
+      prevPolicyKeyRef.current = policyKey;
+      if (resultRef.current && lastParamsRef.current && !loading) {
+        executeFirewall(lastParamsRef.current, { silent: true });
+      }
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [policyKey]);
 
   useEffect(() => {
     if (initialMint) {
@@ -268,7 +291,7 @@ export function FirewallView({
             {result && (
               <LivePulseBar
                 label="Live Firewall Truth"
-                intervalSec={30}
+                intervalSec={20}
                 isSyncing={livePoll.isSyncing}
                 paused={livePoll.paused}
                 secondsAgo={livePoll.secondsAgo}
@@ -550,13 +573,31 @@ export function FirewallView({
             </div>
 
             <div className="panel-card rounded-2xl p-5">
-              <div className="flex items-center justify-between border-b border-[#E2E8F0] pb-3">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E2E8F0] pb-3">
                 <h4 className="font-display text-xs font-bold uppercase tracking-wider text-[#0F172A]">
                   Target Token Security ({result.targetSafety.token.symbol})
                 </h4>
-                <span className="font-mono text-[11px] font-semibold text-[#2563EB]">
-                  GT Score: {result.targetSafety.security.gtScore ?? 'N/A'}
-                </span>
+                <div className="flex items-center gap-2 font-mono text-[11px]">
+                  {result.targetSafety.market.priceUsd > 0 && (
+                    <span
+                      className={`rounded-md px-1.5 py-0.5 font-bold tabular-nums transition-colors duration-500 ${
+                        pricePulse === 'up'
+                          ? 'bg-emerald-100 text-emerald-700'
+                          : pricePulse === 'down'
+                            ? 'bg-rose-100 text-rose-700'
+                            : 'bg-[#F8FAFC] text-[#0F172A]'
+                      }`}
+                    >
+                      $
+                      {result.targetSafety.market.priceUsd < 0.01
+                        ? result.targetSafety.market.priceUsd.toFixed(7)
+                        : result.targetSafety.market.priceUsd.toFixed(4)}
+                    </span>
+                  )}
+                  <span className="font-semibold text-[#2563EB]">
+                    GT Score: {result.targetSafety.security.gtScore ?? 'N/A'}
+                  </span>
+                </div>
               </div>
 
               <div className="mt-3.5 grid grid-cols-2 gap-3 font-mono text-xs">

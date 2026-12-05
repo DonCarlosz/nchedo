@@ -43,6 +43,8 @@ export function TreasuryView({
   const reqIdRef = useRef(0);
   const activeWalletRef = useRef('');
   const resultRef = useRef(null);
+  const policyKey = JSON.stringify(policy);
+  const prevPolicyKeyRef = useRef(policyKey);
   resultRef.current = result;
 
   const runAudit = async (addrOverride, { silent = false } = {}) => {
@@ -101,10 +103,21 @@ export function TreasuryView({
   const livePoll = useLivePolling(
     () => (activeWalletRef.current ? runAudit(activeWalletRef.current, { silent: true }) : false),
     {
-      intervalMs: 45_000,
+      intervalMs: 30_000,
       enabled: Boolean(result && activeWalletRef.current && !loading),
     }
   );
+
+  // Immediately re-audit displayed treasury when Policy Leash rules change
+  useEffect(() => {
+    if (prevPolicyKeyRef.current !== policyKey) {
+      prevPolicyKeyRef.current = policyKey;
+      if (resultRef.current && activeWalletRef.current && !loading) {
+        runAudit(activeWalletRef.current, { silent: true });
+      }
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [policyKey]);
 
   useEffect(() => {
     if (initialWallet) {
@@ -150,7 +163,7 @@ export function TreasuryView({
           {result && (
             <LivePulseBar
               label="Live Treasury Watch"
-              intervalSec={45}
+              intervalSec={30}
               isSyncing={livePoll.isSyncing}
               paused={livePoll.paused}
               secondsAgo={livePoll.secondsAgo}
@@ -238,7 +251,7 @@ export function TreasuryView({
               </div>
               <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-[#E2E8F0]">
                 <div
-                  className={`h-full rounded-full ${runwayPct < targetRunway ? 'bg-rose-500' : 'bg-emerald-500'}`}
+                  className={`h-full rounded-full transition-all duration-500 ${runwayPct < targetRunway ? 'bg-rose-500' : 'bg-emerald-500'}`}
                   style={{ width: `${Math.min(100, Math.max(2, runwayPct))}%` }}
                 />
               </div>
