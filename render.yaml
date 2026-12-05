@@ -1,0 +1,27 @@
+services:
+  - type: web
+    name: nchedo-solana-agent
+    runtime: node
+    plan: free
+    buildCommand: npm install && npm run build
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: 10000
+      - key: COINGECKO_API_KEY
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: GEMINI_MODEL
+        value: gemini-3.5-flash
+      - key: GEMINI_FALLBACK_MODEL
+        value: gemini-3.5-flash-lite
+      - key: SOLANA_RPC_URL
+        value: https://api.devnet.solana.com
+      - key: TALVO_PUBLIC_URL
+        sync: false
+      - key: EFUA_PUBLIC_URL
+        sync: false
