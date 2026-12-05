@@ -137,6 +137,7 @@ function extractSafeByok(raw) {
 }
 
 const app = express();
+app.set('trust proxy', 1);
 app.use(securityHeaders());
 app.use(cors());
 app.use(express.json({ limit: '128kb' }));
