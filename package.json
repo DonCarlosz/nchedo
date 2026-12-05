@@ -1,7 +1,7 @@
 {
   "name": "nchedo-agent",
   "version": "1.0.0",
-  "description": "Nchedo (Igbo: Safeguard) — Policy-leashed Solana AI Trade Firewall, installable MCP Server, and Autonomous Squads DAO Treasury Guardian grounded in live CoinGecko API citations.",
+  "description": "Nchedo (Igbo: Safeguard): Policy-leashed Solana AI Trade Firewall, installable MCP Server, and Autonomous Squads DAO Treasury Guardian grounded in live CoinGecko API citations.",
   "type": "module",
   "scripts": {
     "dev": "concurrently -k -n API,WEB -c green,magenta \"node --watch server/index.js\" \"vite\"",
