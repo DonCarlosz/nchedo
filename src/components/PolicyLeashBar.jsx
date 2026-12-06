@@ -204,7 +204,7 @@ export function PolicyLeashBar({
   compiling,
 }) {
   const isLocked = !wallet?.address;
-  const [builderOpen, setBuilderOpen] = useState(Boolean(wallet?.address));
+  const [builderOpen, setBuilderOpen] = useState(false);
   const [draftPolicy, setDraftPolicy] = useState(policy);
   const [inputText, setInputText] = useState(() => buildRuleSentence(policy));
   const [matchedClauses, setMatchedClauses] = useState([]);
@@ -212,13 +212,6 @@ export function PolicyLeashBar({
   const [listening, setListening] = useState(false);
   const [voiceError, setVoiceError] = useState('');
   const recognitionRef = useRef(null);
-
-  // Open guided builder automatically right when the user connects their wallet
-  useEffect(() => {
-    if (wallet?.address) {
-      setBuilderOpen(true);
-    }
-  }, [wallet?.address]);
 
   // Keep guided rule inputs & auto-saturated rule box synced with active policy
   useEffect(() => {
