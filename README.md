@@ -32,16 +32,9 @@ It prevents autonomous AI trading agents, developers, and Solana DAO multisigs f
 
 ---
 
-## Screenshots
+## Screenshot
 
-### Trade Firewall Blocking a Poisoned Swap Quote With Clickable `[CG-x]` / `[JUP-x]` Citations
 ![Nchedo Trade Firewall Blocking Poisoned Quote](./docs/screenshots/firewall-blocked.png)
-
-### Autonomous Squads v4 DAO Treasury Guardian & Live Pool-Depth Exit Audit
-![Nchedo Squads DAO Treasury Guardian](./docs/screenshots/treasury-guardian.png)
-
-### Guided Policy Leash, Live Catalyst Watch & Trending Solana Pool Scanner
-![Nchedo Catalyst Watch and Policy Leash](./docs/screenshots/catalyst-watch-mcp.png)
 
 ---
 
