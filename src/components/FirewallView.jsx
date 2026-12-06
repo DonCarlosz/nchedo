@@ -4,6 +4,7 @@ import {
   AlertOctagon,
   ArrowRight,
   BadgeCheck,
+  BarChart2,
   CheckCircle2,
   ExternalLink,
   Flame,
@@ -796,6 +797,18 @@ export function FirewallView({
                     >
                       <Wallet className="h-3.5 w-3.5" />
                       Check in Talvo Consumer Pay
+                      <ExternalLink className="h-3 w-3" />
+                    </a>
+                  )}
+                  {result.siblingLinks.ojaBacktest && (
+                    <a
+                      href={result.siblingLinks.ojaBacktest}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="inline-flex items-center gap-1 rounded-lg border border-amber-200 bg-amber-50 px-3 py-1.5 font-semibold text-amber-800 transition hover:bg-amber-100"
+                    >
+                      <BarChart2 className="h-3.5 w-3.5" />
+                      Backtest Pool in Oja
                       <ExternalLink className="h-3 w-3" />
                     </a>
                   )}

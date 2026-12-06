@@ -9,6 +9,7 @@ import {
   Lock,
   Radio,
   RefreshCw,
+  Scale,
   ShieldAlert,
   Wallet,
 } from 'lucide-react';
@@ -417,22 +418,36 @@ export function TreasuryView({
 
             {/* Verified Holdings Table */}
             <div className="panel-card overflow-hidden rounded-2xl p-5 xl:col-span-7">
-              <div className="mb-3 flex items-center justify-between">
+              <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
                 <h4 className="font-display text-xs font-bold uppercase tracking-wider text-[#0F172A]">
                   Verified Treasury Positions (Top {Math.min(12, result.holdings.length)})
                 </h4>
-                {result.siblingLinks?.efuaBroadcast && (
-                  <a
-                    href={result.siblingLinks.efuaBroadcast}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="inline-flex items-center gap-1 text-xs font-semibold text-[#2563EB] hover:underline"
-                  >
-                    <Radio className="h-3.5 w-3.5" />
-                    Broadcast Treasury Brief in Efua
-                    <ExternalLink className="h-3 w-3" />
-                  </a>
-                )}
+                <div className="flex flex-wrap items-center gap-3">
+                  {result.siblingLinks?.ojaSlippage && (
+                    <a
+                      href={result.siblingLinks.ojaSlippage}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="inline-flex items-center gap-1 text-xs font-semibold text-[#B45309] hover:underline"
+                    >
+                      <Scale className="h-3.5 w-3.5" />
+                      Audit Wallet Slippage in Oja
+                      <ExternalLink className="h-3 w-3" />
+                    </a>
+                  )}
+                  {result.siblingLinks?.efuaBroadcast && (
+                    <a
+                      href={result.siblingLinks.efuaBroadcast}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="inline-flex items-center gap-1 text-xs font-semibold text-[#2563EB] hover:underline"
+                    >
+                      <Radio className="h-3.5 w-3.5" />
+                      Broadcast Treasury Brief in Efua
+                      <ExternalLink className="h-3 w-3" />
+                    </a>
+                  )}
+                </div>
               </div>
 
               <div className="overflow-x-auto">
