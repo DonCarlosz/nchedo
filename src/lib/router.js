@@ -16,7 +16,7 @@ export function parseNchedoRoute(pathname = '/', search = '') {
     };
   }
 
-  if (cleanPath === '/watch') {
+  if (cleanPath === '/watch' || cleanPath === '/catalysts') {
     return {
       tab: 'watch',
       wallet: '',
@@ -25,7 +25,7 @@ export function parseNchedoRoute(pathname = '/', search = '') {
       amount: '',
       sim: '',
       from,
-      needsNormalize: false,
+      needsNormalize: cleanPath !== '/watch',
     };
   }
 

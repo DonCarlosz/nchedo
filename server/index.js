@@ -212,8 +212,8 @@ app.post('/api/agent/firewall', agentLimiter, async (req, res) => {
     } = req.body || {};
 
     const amountNum = Number(inputAmountUi);
-    if (!Number.isFinite(amountNum) || amountNum <= 0 || amountNum > 1_000_000) {
-      return res.status(400).json({ error: 'inputAmountUi must be greater than 0 and at most 1,000,000.' });
+    if (!Number.isFinite(amountNum) || amountNum <= 0 || amountNum > 100_000_000_000) {
+      return res.status(400).json({ error: 'inputAmountUi must be greater than 0 and at most 100,000,000,000.' });
     }
 
     let cleanIn;
