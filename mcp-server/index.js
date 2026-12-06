@@ -49,15 +49,35 @@ server.tool(
     maxQuoteDivergencePct: z.number().positive().optional().describe('Max allowed Jupiter vs CoinGecko spread %'),
     minLiquidityUsd: z.number().nonnegative().optional().describe('Minimum required USD pool liquidity'),
     humanApprovalAboveUsd: z.number().nonnegative().optional().describe('Require human approval above this USD value'),
+    simulatedBadQuotePct: z
+      .number()
+      .min(0)
+      .max(90)
+      .optional()
+      .describe('Optional simulated adversarial quote degradation % for firewall stress-testing'),
   },
-  async ({ inputMint, outputMint, inputAmountUi, maxQuoteDivergencePct, minLiquidityUsd, humanApprovalAboveUsd }) => {
+  async ({
+    inputMint,
+    outputMint,
+    inputAmountUi,
+    maxQuoteDivergencePct,
+    minLiquidityUsd,
+    humanApprovalAboveUsd,
+    simulatedBadQuotePct,
+  }) => {
     const policy = {
       ...DEFAULT_NCHEDO_POLICY,
       ...(maxQuoteDivergencePct !== undefined ? { maxQuoteDivergencePct } : {}),
       ...(minLiquidityUsd !== undefined ? { minLiquidityUsd } : {}),
       ...(humanApprovalAboveUsd !== undefined ? { humanApprovalAboveUsd } : {}),
     };
-    const result = await runTradeFirewallAgent(cg, rwaIndex, { inputMint, outputMint, inputAmountUi, policy });
+    const result = await runTradeFirewallAgent(cg, rwaIndex, {
+      inputMint,
+      outputMint,
+      inputAmountUi,
+      policy,
+      simulatedBadQuotePct: simulatedBadQuotePct ?? null,
+    });
     return {
       content: [{ type: 'text', text: JSON.stringify(result, null, 2) }],
     };

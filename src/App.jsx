@@ -55,6 +55,48 @@ function saveWalletPolicy(address, nextPolicy) {
   }
 }
 
+function auditStorageKey(address) {
+  return address ? `nchedo_audit_runs_${address}` : 'nchedo_audit_runs_guest';
+}
+
+function loadSavedAuditRuns(address) {
+  if (typeof window === 'undefined') return [];
+  try {
+    const raw = JSON.parse(window.localStorage.getItem(auditStorageKey(address)) || '[]');
+    return Array.isArray(raw) ? raw : [];
+  } catch {
+    return [];
+  }
+}
+
+function saveAuditRuns(address, runs) {
+  if (typeof window === 'undefined') return;
+  try {
+    window.localStorage.setItem(auditStorageKey(address), JSON.stringify((runs || []).slice(0, 30)));
+  } catch {
+    // ignore quota errors
+  }
+}
+
+function mergeAuditRuns(serverRuns, localRuns) {
+  const byId = new Map();
+  for (const r of localRuns || []) {
+    if (r?.runId) byId.set(r.runId, r);
+  }
+  for (const r of serverRuns || []) {
+    if (!r?.runId) continue;
+    const prev = byId.get(r.runId);
+    if (prev?.onchainReceipt && !r.onchainReceipt) {
+      byId.set(r.runId, { ...r, onchainReceipt: prev.onchainReceipt });
+    } else {
+      byId.set(r.runId, r);
+    }
+  }
+  return [...byId.values()]
+    .sort((a, b) => Date.parse(b.timestamp || 0) - Date.parse(a.timestamp || 0))
+    .slice(0, 30);
+}
+
 export default function App() {
   const initialRoute = parseNchedoRoute(window.location.pathname, window.location.search);
 
@@ -62,7 +104,7 @@ export default function App() {
   const [config, setConfig] = useState(null);
   const [policy, setPolicy] = useState(FALLBACK_POLICY);
   const [compilingPolicy, setCompilingPolicy] = useState(false);
-  const [auditRuns, setAuditRuns] = useState([]);
+  const [auditRuns, setAuditRuns] = useState(() => loadSavedAuditRuns(''));
 
   const [wallet, setWallet] = useState(null);
   const [walletNotice, setWalletNotice] = useState('');
@@ -135,10 +177,11 @@ export default function App() {
     });
   }, [wallet?.provider]);
 
-  // Hydrate wallet-scoped custom policy on connect, or revert to read-only default on disconnect
+  // Hydrate wallet-scoped custom policy & saved audit runs on connect, or revert to read-only default on disconnect
   useEffect(() => {
     if (wallet?.address) {
       setPolicy(loadSavedWalletPolicy(wallet.address, defaultPolicy));
+      setAuditRuns((prev) => mergeAuditRuns(prev, loadSavedAuditRuns(wallet.address)));
     } else {
       setPolicy(defaultPolicy);
     }
@@ -148,7 +191,12 @@ export default function App() {
   const refreshAuditLog = async () => {
     try {
       const data = await api.getAuditLog();
-      setAuditRuns(data.runs || []);
+      const serverRuns = data.runs || [];
+      setAuditRuns((prev) => {
+        const merged = mergeAuditRuns(serverRuns, prev);
+        saveAuditRuns(wallet?.address || '', merged);
+        return merged;
+      });
     } catch {
       // non-fatal
     }

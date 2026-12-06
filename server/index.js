@@ -351,7 +351,7 @@ app.post('/api/solana/attest/prepare', async (req, res) => {
 
 app.post('/api/solana/attest/confirm', async (req, res) => {
   try {
-    const { runId, signature } = req.body || {};
+    const { runId, signature, memoText = '', signerAddress = '' } = req.body || {};
     if (!runId || !signature) {
       return res.status(400).json({ error: 'runId and signature are required.' });
     }
@@ -363,13 +363,19 @@ app.post('/api/solana/attest/confirm', async (req, res) => {
         ...verification,
       });
     }
+    const cleanMemo = sanitizeText(memoText || '', 180);
+    const cleanSigner = signerAddress ? assertValidSolanaAddress(signerAddress, 'signerAddress') : '';
     const updatedRun = attachOnchainReceiptToRun(sanitizeText(runId, 24), {
       signature: cleanSig,
+      memoText: cleanMemo,
+      signerAddress: cleanSigner,
       ...verification,
     });
     res.json({
       runId: sanitizeText(runId, 24),
       signature: cleanSig,
+      memoText: cleanMemo,
+      signerAddress: cleanSigner,
       ...verification,
       attachedToAuditLog: Boolean(updatedRun),
     });

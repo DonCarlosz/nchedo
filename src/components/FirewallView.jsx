@@ -263,8 +263,17 @@ export function FirewallView({
       });
 
       const signature = await signAndSendBase64DevnetTx(prepared.transactionBase64, activeWallet.provider);
-      const confirmed = await api.confirmAttestation({ runId: result.runId, signature });
-      setAttestReceipt({ ...confirmed, memoText: prepared.memoText });
+      const confirmed = await api.confirmAttestation({
+        runId: result.runId,
+        signature,
+        memoText: prepared.memoText,
+        signerAddress: activeWallet.address,
+      });
+      setAttestReceipt({
+        ...confirmed,
+        memoText: prepared.memoText,
+        signerAddress: activeWallet.address,
+      });
       onRunCompleted?.();
     } catch (err) {
       setAttestError(err.message || 'Failed to anchor verdict on Solana Devnet.');
@@ -535,22 +544,63 @@ export function FirewallView({
             )}
 
             {attestReceipt && (
-              <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-emerald-200 bg-white px-4 py-2.5 text-xs">
-                <div className="flex items-center gap-2 text-emerald-700">
-                  <CheckCircle2 className="h-4 w-4 shrink-0" />
-                  <span className="font-bold">Anchored on Solana Devnet via SPL Memo:</span>
-                  <code className="max-w-[280px] truncate font-mono text-[11px] text-[#334155]">
+              <div className="mt-4 rounded-2xl border border-emerald-200 bg-white p-4 text-xs space-y-3 shadow-2xs">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex items-center gap-2 text-emerald-700">
+                    <CheckCircle2 className="h-4 w-4 shrink-0" />
+                    <span className="font-display text-sm font-bold text-[#0F172A]">
+                      What Just Happened On-Chain (Solana Devnet Proof)
+                    </span>
+                  </div>
+                  <span className="rounded-full bg-emerald-100 px-2.5 py-0.5 font-mono text-[10px] font-bold text-emerald-800">
+                    0 SOL MOVED · {attestReceipt.confirmationStatus || 'CONFIRMED'}
+                    {attestReceipt.slot ? ` · SLOT #${attestReceipt.slot.toLocaleString()}` : ''}
+                  </span>
+                </div>
+
+                <p className="leading-relaxed text-[#475569]">
+                  <strong>Zero funds left your wallet</strong> (only ~0.000005 SOL Devnet gas). Your wallet signed a
+                  permanent <strong>Solana SPL Memo</strong> stamping this AI Firewall verdict (Run{' '}
+                  <code className="font-mono font-semibold text-[#0F172A]">{result.runId}</code>, Decision:{' '}
+                  <strong className="text-[#0F172A]">{result.decision}</strong>) onto Solana Devnet so any auditor or
+                  DAO can independently verify the agent obeyed your Policy Leash.
+                </p>
+
+                <div className="rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-3">
+                  <div className="mb-1 flex flex-wrap items-center justify-between gap-2 font-mono text-[10px] font-bold uppercase text-[#64748B]">
+                    <span>Permanent On-Chain Memo Payload</span>
+                    {attestReceipt.signerAddress && (
+                      <span>
+                        Signer: {attestReceipt.signerAddress.slice(0, 4)}...{attestReceipt.signerAddress.slice(-4)}
+                      </span>
+                    )}
+                  </div>
+                  <code className="block break-all font-mono text-[11px] text-[#0F172A]">
                     {attestReceipt.memoText}
                   </code>
                 </div>
-                <a
-                  href={attestReceipt.explorerUrl}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="inline-flex items-center gap-1 font-mono font-semibold text-[#2563EB] hover:underline"
-                >
-                  View on Solscan Devnet <ExternalLink className="h-3 w-3" />
-                </a>
+
+                <div className="flex flex-wrap items-center gap-2">
+                  <a
+                    href={attestReceipt.explorerUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center gap-1.5 rounded-xl bg-[#2563EB] px-3.5 py-2 font-mono text-[11px] font-semibold text-white transition hover:bg-[#1D4ED8]"
+                  >
+                    View on Solscan Devnet <ExternalLink className="h-3 w-3" />
+                  </a>
+                  <a
+                    href={
+                      attestReceipt.solanaExplorerUrl ||
+                      `https://explorer.solana.com/tx/${attestReceipt.signature}?cluster=devnet`
+                    }
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center gap-1.5 rounded-xl border border-[#CBD5E1] bg-white px-3.5 py-2 font-mono text-[11px] font-semibold text-[#0F172A] transition hover:border-[#2563EB]"
+                  >
+                    Solana Explorer <ExternalLink className="h-3 w-3" />
+                  </a>
+                </div>
               </div>
             )}
           </div>

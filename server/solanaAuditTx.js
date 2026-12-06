@@ -56,7 +56,9 @@ export async function verifyDevnetSignature(signature) {
         return {
           verified,
           confirmationStatus: status.value.confirmationStatus || (verified ? 'confirmed' : 'failed'),
+          slot: status.value.slot || null,
           explorerUrl: `https://solscan.io/tx/${cleanSig}?cluster=devnet`,
+          solanaExplorerUrl: `https://explorer.solana.com/tx/${cleanSig}?cluster=devnet`,
         };
       }
       if (attempt < 2) {
@@ -66,7 +68,9 @@ export async function verifyDevnetSignature(signature) {
     return {
       verified: false,
       confirmationStatus: 'not_found_on_devnet',
+      slot: null,
       explorerUrl: `https://solscan.io/tx/${cleanSig}?cluster=devnet`,
+      solanaExplorerUrl: `https://explorer.solana.com/tx/${cleanSig}?cluster=devnet`,
     };
   } catch (err) {
     return {

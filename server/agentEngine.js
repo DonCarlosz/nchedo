@@ -1,4 +1,7 @@
 import crypto from 'node:crypto';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import {
   USDC_MINT,
   WRAPPED_SOL_MINT,
@@ -13,14 +16,45 @@ import {
 } from './qelvo/index.js';
 import { DEFAULT_NCHEDO_POLICY, sanitizePolicy } from './policyParser.js';
 
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const DATA_DIR = path.resolve(__dirname, '../data');
+const AUDIT_STORE_PATH = path.join(DATA_DIR, 'audit-log.json');
+
 const auditLog = [];
 const MAX_AUDIT_LOG = 100;
+
+function saveAuditLogToDisk() {
+  try {
+    fs.mkdirSync(DATA_DIR, { recursive: true });
+    fs.writeFileSync(AUDIT_STORE_PATH, JSON.stringify(auditLog.slice(0, MAX_AUDIT_LOG), null, 2), 'utf8');
+  } catch {
+    // Non-fatal in ephemeral containers
+  }
+}
+
+function loadAuditLogFromDisk() {
+  try {
+    if (!fs.existsSync(AUDIT_STORE_PATH)) return;
+    const raw = JSON.parse(fs.readFileSync(AUDIT_STORE_PATH, 'utf8'));
+    if (!Array.isArray(raw)) return;
+    for (const item of raw.slice(0, MAX_AUDIT_LOG)) {
+      if (item && typeof item === 'object' && typeof item.runId === 'string') {
+        auditLog.push(item);
+      }
+    }
+  } catch {
+    // Ignore corrupt local file
+  }
+}
+
+loadAuditLogFromDisk();
 
 function pushAuditEntry(entry) {
   auditLog.unshift(entry);
   if (auditLog.length > MAX_AUDIT_LOG) {
     auditLog.length = MAX_AUDIT_LOG;
   }
+  saveAuditLogToDisk();
 }
 
 export function getAuditLog() {
@@ -31,6 +65,7 @@ export function attachOnchainReceiptToRun(runId, receipt) {
   const item = auditLog.find((r) => r.runId === runId);
   if (!item) return null;
   item.onchainReceipt = { ...receipt, anchoredAt: new Date().toISOString() };
+  saveAuditLogToDisk();
   return item;
 }
 

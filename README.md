@@ -146,6 +146,11 @@ Or launch directly over stdio:
 npm run mcp
 ```
 
+Run the live end-to-end stdio MCP agent proof (spawns `mcp-server/index.js`, discovers all 4 tools, compiles a natural-language leash, approves a live safe swap, and blocks an adversarial 8% bad-quote trap with `[CG-x]` / `[JUP-x]` citations):
+```bash
+npm run demo:mcp
+```
+
 ---
 
 ## Deploying Your Own Copy on Render

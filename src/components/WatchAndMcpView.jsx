@@ -284,7 +284,7 @@ export function WatchAndMcpView({ byok, auditRuns = [], onRefreshAuditLog, onIns
                 Session Audit Trail ({auditRuns.length})
               </h3>
             </div>
-            <span className="font-mono text-[10px] font-semibold text-[#64748B]">LIVE IN-MEMORY LEDGER</span>
+            <span className="font-mono text-[10px] font-semibold text-[#2563EB]">PERSISTENT AUDIT LEDGER</span>
           </div>
 
           {auditRuns.length === 0 ? (
@@ -317,14 +317,26 @@ export function WatchAndMcpView({ byok, auditRuns = [], onRefreshAuditLog, onIns
                       {run.runId} · {run.callsCount} live API calls
                     </span>
                     {run.onchainReceipt?.explorerUrl ? (
-                      <a
-                        href={run.onchainReceipt.explorerUrl}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="inline-flex items-center gap-1 font-semibold text-[#2563EB] hover:underline"
-                      >
-                        Devnet Solscan Receipt <ExternalLink className="h-2.5 w-2.5" />
-                      </a>
+                      <div className="flex items-center gap-2">
+                        <a
+                          href={run.onchainReceipt.explorerUrl}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="inline-flex items-center gap-1 font-semibold text-[#2563EB] hover:underline"
+                        >
+                          Solscan <ExternalLink className="h-2.5 w-2.5" />
+                        </a>
+                        {run.onchainReceipt.solanaExplorerUrl && (
+                          <a
+                            href={run.onchainReceipt.solanaExplorerUrl}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="inline-flex items-center gap-1 font-semibold text-[#475569] hover:text-[#0F172A] hover:underline"
+                          >
+                            Explorer <ExternalLink className="h-2.5 w-2.5" />
+                          </a>
+                        )}
+                      </div>
                     ) : (
                       <span>Off-chain log</span>
                     )}
