@@ -19,10 +19,10 @@ async function request(path, options = {}) {
 export const api = {
   getConfig: () => request('/api/config'),
   getHealth: () => request('/api/health'),
-  parsePolicy: (text, basePolicy) =>
+  parsePolicy: (text, basePolicy, walletAddress = null) =>
     request('/api/policy/parse', {
       method: 'POST',
-      body: JSON.stringify({ text, basePolicy }),
+      body: JSON.stringify({ text, basePolicy, walletAddress }),
     }),
   runFirewall: (payload) =>
     request('/api/agent/firewall', {

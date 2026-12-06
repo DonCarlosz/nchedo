@@ -6,9 +6,11 @@ import {
   Download,
   ExternalLink,
   Landmark,
+  Lock,
   Radio,
   RefreshCw,
   ShieldAlert,
+  Wallet,
 } from 'lucide-react';
 import { api } from '../lib/api.js';
 import { useLivePolling } from '../lib/useLivePolling.js';
@@ -29,9 +31,13 @@ export function TreasuryView({
   treasuryPresets = [],
   policy,
   byok,
+  wallet,
+  onConnectWallet,
   onRunCompleted,
   initialWallet = '',
+  onWalletSynced,
 }) {
+  const isWalletConnected = Boolean(wallet?.address);
   const [walletAddress, setWalletAddress] = useState(
     initialWallet || treasuryPresets[0]?.address || '9WzDXwBbmkg8ZTbNMqUxvQRAyrZzDsGYdLVL9zYtAWWM'
   );
@@ -58,6 +64,7 @@ export function TreasuryView({
       setCopied(false);
       setShowAllBreaches(false);
       activeWalletRef.current = target;
+      onWalletSynced?.(target);
     }
 
     try {
@@ -195,25 +202,45 @@ export function TreasuryView({
         <form
           onSubmit={(e) => {
             e.preventDefault();
+            if (!isWalletConnected) {
+              setError('Connect your Solana wallet to audit a custom DAO vault or treasury address.');
+              return;
+            }
             runAudit();
           }}
           className="mt-4 flex flex-col gap-2.5 sm:flex-row"
         >
           <input
             type="text"
+            disabled={!isWalletConnected}
             value={walletAddress}
             onChange={(e) => setWalletAddress(e.target.value)}
-            placeholder="Enter any Solana DAO Treasury or Squads Vault address..."
-            className="flex-1 rounded-xl border border-[#CBD5E1] bg-[#F8FAFC] px-4 py-2.5 font-mono text-xs text-[#0F172A] placeholder:text-[#94A3B8] focus:border-[#2563EB] focus:bg-white focus:outline-none"
+            placeholder={
+              isWalletConnected
+                ? 'Enter any Solana DAO Treasury or Squads Vault address...'
+                : 'Connect your Solana wallet to audit custom treasury addresses (presets above work read-only)...'
+            }
+            className="flex-1 rounded-xl border border-[#CBD5E1] bg-[#F8FAFC] px-4 py-2.5 font-mono text-xs text-[#0F172A] placeholder:text-[#94A3B8] disabled:cursor-not-allowed disabled:opacity-65 focus:border-[#2563EB] focus:bg-white focus:outline-none"
           />
-          <button
-            type="submit"
-            disabled={loading || !walletAddress.trim()}
-            className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#2563EB] px-6 py-2.5 text-sm font-semibold text-white transition hover:bg-[#1D4ED8] disabled:opacity-50 cursor-pointer"
-          >
-            <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} />
-            {loading ? 'Auditing Treasury...' : 'Audit Squads Treasury'}
-          </button>
+          {isWalletConnected ? (
+            <button
+              type="submit"
+              disabled={loading || !walletAddress.trim()}
+              className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#2563EB] px-6 py-2.5 text-sm font-semibold text-white transition hover:bg-[#1D4ED8] disabled:opacity-50 cursor-pointer"
+            >
+              <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} />
+              {loading ? 'Auditing Treasury...' : 'Audit Custom Treasury'}
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={onConnectWallet}
+              className="inline-flex items-center justify-center gap-2 rounded-xl border border-[#BFDBFE] bg-[#EFF6FF] px-5 py-2.5 text-xs font-bold text-[#1D4ED8] transition hover:bg-[#DBEAFE] cursor-pointer"
+            >
+              <Lock className="h-3.5 w-3.5" />
+              Connect Wallet for Custom Audit
+            </button>
+          )}
         </form>
       </div>
 
@@ -349,22 +376,35 @@ export function TreasuryView({
                       </h4>
                     </div>
                     <div className="flex items-center gap-2">
-                      <button
-                        type="button"
-                        onClick={handleCopyProposal}
-                        className="inline-flex items-center gap-1.5 rounded-lg border border-[#CBD5E1] bg-[#F8FAFC] px-3 py-1.5 text-xs font-semibold text-[#0F172A] transition hover:border-[#2563EB] cursor-pointer"
-                      >
-                        {copied ? <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600" /> : <Copy className="h-3.5 w-3.5" />}
-                        {copied ? 'Copied JSON' : 'Copy JSON'}
-                      </button>
-                      <button
-                        type="button"
-                        onClick={handleDownloadProposal}
-                        className="inline-flex items-center gap-1.5 rounded-lg bg-[#2563EB] px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-[#1D4ED8] cursor-pointer"
-                      >
-                        <Download className="h-3.5 w-3.5" />
-                        Export JSON
-                      </button>
+                      {isWalletConnected ? (
+                        <>
+                          <button
+                            type="button"
+                            onClick={handleCopyProposal}
+                            className="inline-flex items-center gap-1.5 rounded-lg border border-[#CBD5E1] bg-[#F8FAFC] px-3 py-1.5 text-xs font-semibold text-[#0F172A] transition hover:border-[#2563EB] cursor-pointer"
+                          >
+                            {copied ? <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600" /> : <Copy className="h-3.5 w-3.5" />}
+                            {copied ? 'Copied JSON' : 'Copy JSON'}
+                          </button>
+                          <button
+                            type="button"
+                            onClick={handleDownloadProposal}
+                            className="inline-flex items-center gap-1.5 rounded-lg bg-[#2563EB] px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-[#1D4ED8] cursor-pointer"
+                          >
+                            <Download className="h-3.5 w-3.5" />
+                            Export JSON
+                          </button>
+                        </>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={onConnectWallet}
+                          className="inline-flex items-center gap-1.5 rounded-lg border border-[#BFDBFE] bg-[#EFF6FF] px-3 py-1.5 text-xs font-bold text-[#1D4ED8] transition hover:bg-[#DBEAFE] cursor-pointer"
+                        >
+                          <Wallet className="h-3.5 w-3.5" />
+                          Connect Wallet to Export Proposal
+                        </button>
+                      )}
                     </div>
                   </div>
 

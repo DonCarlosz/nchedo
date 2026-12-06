@@ -184,9 +184,16 @@ app.get('/api/config', (req, res) => {
 
 app.post('/api/policy/parse', (req, res) => {
   try {
-    const { text = '', basePolicy = DEFAULT_NCHEDO_POLICY } = req.body || {};
+    const { text = '', basePolicy = DEFAULT_NCHEDO_POLICY, walletAddress = null } = req.body || {};
+    let verifiedWallet = null;
+    if (walletAddress) {
+      verifiedWallet = assertValidSolanaAddress(walletAddress, 'walletAddress');
+    }
     const compiled = parseNaturalPolicy(text, { ...DEFAULT_NCHEDO_POLICY, ...(basePolicy || {}) });
-    res.json(compiled);
+    res.json({
+      ...compiled,
+      walletAddress: verifiedWallet,
+    });
   } catch (err) {
     res.status(400).json({ error: err.message || 'Failed to parse natural-language policy.' });
   }

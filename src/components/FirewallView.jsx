@@ -62,18 +62,20 @@ export function FirewallView({
   wallet,
   onConnectWallet,
   onRunCompleted,
-  initialMint = '',
+  initialParams = {},
+  onParamsChange,
   incomingFrom = '',
 }) {
-  const [inputMint, setInputMint] = useState(SOL_MINT);
-  const [outputMint, setOutputMint] = useState(initialMint || BONK_MINT);
-  const [inputAmountUi, setInputAmountUi] = useState('1');
-  const [simulatedBadQuotePct, setSimulatedBadQuotePct] = useState('');
+  const [inputMint, setInputMint] = useState(initialParams.inputMint || SOL_MINT);
+  const [outputMint, setOutputMint] = useState(initialParams.outputMint || BONK_MINT);
+  const [inputAmountUi, setInputAmountUi] = useState(initialParams.amount || '1');
+  const [simulatedBadQuotePct, setSimulatedBadQuotePct] = useState(initialParams.sim || '');
   const [loading, setLoading] = useState(false);
   const [loadingFresh, setLoadingFresh] = useState(false);
   const [freshLabel, setFreshLabel] = useState('');
   const [error, setError] = useState('');
   const [result, setResult] = useState(null);
+  const isWalletConnected = Boolean(wallet?.address);
 
   const [attesting, setAttesting] = useState(false);
   const [attestError, setAttestError] = useState('');
@@ -109,6 +111,12 @@ export function FirewallView({
       setAttestReceipt(null);
       lastParamsRef.current = baseParams;
       prevPriceRef.current = null;
+      onParamsChange?.({
+        inputMint: baseParams.inputMint,
+        outputMint: baseParams.outputMint,
+        amount: String(baseParams.inputAmountUi),
+        sim: baseParams.simulatedBadQuotePct != null ? String(baseParams.simulatedBadQuotePct) : '',
+      });
     }
 
     try {
@@ -179,20 +187,23 @@ export function FirewallView({
   }, [policyKey]);
 
   useEffect(() => {
-    if (initialMint) {
-      setInputMint(SOL_MINT);
-      setOutputMint(initialMint);
-      setInputAmountUi('1');
-      setSimulatedBadQuotePct('');
+    if (initialParams.outputMint) {
+      const nextIn = initialParams.inputMint || SOL_MINT;
+      const nextAmt = initialParams.amount || '1';
+      const nextSim = initialParams.sim || '';
+      setInputMint(nextIn);
+      setOutputMint(initialParams.outputMint);
+      setInputAmountUi(nextAmt);
+      setSimulatedBadQuotePct(nextSim);
       executeFirewall({
-        inputMint: SOL_MINT,
-        outputMint: initialMint,
-        inputAmountUi: 1,
-        simulatedBadQuotePct: null,
+        inputMint: nextIn,
+        outputMint: initialParams.outputMint,
+        inputAmountUi: Number(nextAmt) || 1,
+        simulatedBadQuotePct: nextSim !== '' ? Number(nextSim) : null,
       });
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [initialMint]);
+  }, [initialParams.outputMint]);
 
   const handlePresetClick = (preset) => {
     setFreshLabel('');
@@ -251,7 +262,7 @@ export function FirewallView({
         callsCount: result.provenance?.totalCalls || 0,
       });
 
-      const signature = await signAndSendBase64DevnetTx(prepared.transactionBase64);
+      const signature = await signAndSendBase64DevnetTx(prepared.transactionBase64, activeWallet.provider);
       const confirmed = await api.confirmAttestation({ runId: result.runId, signature });
       setAttestReceipt({ ...confirmed, memoText: prepared.memoText });
       onRunCompleted?.();
@@ -267,10 +278,10 @@ export function FirewallView({
 
   return (
     <div className="space-y-6">
-      {incomingFrom && initialMint && (
+      {incomingFrom && initialParams.outputMint && (
         <div className="flex items-center justify-between gap-2 rounded-xl border border-[#0EA5E9]/40 bg-[#EFF6FF] px-4 py-2.5 text-xs text-[#1E3A8A]">
           <span>
-            Imported token mint <code className="font-mono font-semibold text-[#2563EB]">{initialMint}</code> via cross-app handoff from{' '}
+            Imported token mint <code className="font-mono font-semibold text-[#2563EB]">{initialParams.outputMint}</code> via cross-app handoff from{' '}
             <strong className="capitalize">{incomingFrom}</strong>.
           </span>
         </div>
@@ -341,6 +352,10 @@ export function FirewallView({
         <form
           onSubmit={(e) => {
             e.preventDefault();
+            if (!isWalletConnected) {
+              setError('Connect your Solana wallet to execute custom swap inspections.');
+              return;
+            }
             executeFirewall();
           }}
           className="mt-5 grid grid-cols-1 gap-3 border-t border-[#E2E8F0] pt-5 md:grid-cols-12"
@@ -351,9 +366,10 @@ export function FirewallView({
             </label>
             <input
               type="text"
+              disabled={!isWalletConnected}
               value={inputMint}
               onChange={(e) => setInputMint(e.target.value)}
-              className="w-full rounded-xl border border-[#CBD5E1] bg-[#F8FAFC] px-3.5 py-2.5 font-mono text-xs text-[#0F172A] focus:border-[#2563EB] focus:bg-white focus:outline-none"
+              className="w-full rounded-xl border border-[#CBD5E1] bg-[#F8FAFC] px-3.5 py-2.5 font-mono text-xs text-[#0F172A] disabled:cursor-not-allowed disabled:opacity-65 focus:border-[#2563EB] focus:bg-white focus:outline-none"
             />
           </div>
 
@@ -363,9 +379,10 @@ export function FirewallView({
             </label>
             <input
               type="text"
+              disabled={!isWalletConnected}
               value={outputMint}
               onChange={(e) => setOutputMint(e.target.value)}
-              className="w-full rounded-xl border border-[#CBD5E1] bg-[#F8FAFC] px-3.5 py-2.5 font-mono text-xs text-[#0F172A] focus:border-[#2563EB] focus:bg-white focus:outline-none"
+              className="w-full rounded-xl border border-[#CBD5E1] bg-[#F8FAFC] px-3.5 py-2.5 font-mono text-xs text-[#0F172A] disabled:cursor-not-allowed disabled:opacity-65 focus:border-[#2563EB] focus:bg-white focus:outline-none"
             />
           </div>
 
@@ -377,9 +394,10 @@ export function FirewallView({
               type="number"
               step="any"
               min="0.0001"
+              disabled={!isWalletConnected}
               value={inputAmountUi}
               onChange={(e) => setInputAmountUi(e.target.value)}
-              className="w-full rounded-xl border border-[#CBD5E1] bg-[#F8FAFC] px-3.5 py-2.5 font-mono text-xs text-[#0F172A] focus:border-[#2563EB] focus:bg-white focus:outline-none"
+              className="w-full rounded-xl border border-[#CBD5E1] bg-[#F8FAFC] px-3.5 py-2.5 font-mono text-xs text-[#0F172A] disabled:cursor-not-allowed disabled:opacity-65 focus:border-[#2563EB] focus:bg-white focus:outline-none"
             />
           </div>
 
@@ -391,25 +409,39 @@ export function FirewallView({
               type="number"
               step="0.1"
               min="0"
+              disabled={!isWalletConnected}
               placeholder="Live (0)"
               value={simulatedBadQuotePct}
               onChange={(e) => setSimulatedBadQuotePct(e.target.value)}
-              className="w-full rounded-xl border border-[#CBD5E1] bg-[#F8FAFC] px-3.5 py-2.5 font-mono text-xs text-[#0F172A] placeholder:text-[#94A3B8] focus:border-rose-500 focus:bg-white focus:outline-none"
+              className="w-full rounded-xl border border-[#CBD5E1] bg-[#F8FAFC] px-3.5 py-2.5 font-mono text-xs text-[#0F172A] placeholder:text-[#94A3B8] disabled:cursor-not-allowed disabled:opacity-65 focus:border-rose-500 focus:bg-white focus:outline-none"
             />
           </div>
 
           <div className="flex flex-wrap items-center justify-between gap-3 pt-1 md:col-span-12">
             <span className="text-xs text-[#64748B]">
-              Executes 5 live checks: CoinGecko RWA &amp; holder audit, Jupiter Lite vs. CoinGecko truth, AI Coin Insights, Policy Leash, and Cited Memo.
+              {isWalletConnected
+                ? 'Executes 5 live checks: CoinGecko RWA & holder audit, Jupiter Lite vs. CoinGecko truth, AI Coin Insights, Policy Leash, and Cited Memo.'
+                : 'Preset scenarios above work in read-only mode. Connect your Solana wallet to run custom swap parameters or anchor verdicts on Devnet.'}
             </span>
-            <button
-              type="submit"
-              disabled={loading}
-              className="inline-flex items-center gap-2 rounded-xl bg-[#2563EB] px-6 py-2.5 text-sm font-semibold text-white shadow-xs transition hover:bg-[#1D4ED8] disabled:opacity-50 cursor-pointer"
-            >
-              <Activity className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} />
-              {loading ? 'Running 5-Step Firewall Agent...' : 'Run Trade Firewall Agent'}
-            </button>
+            {isWalletConnected ? (
+              <button
+                type="submit"
+                disabled={loading}
+                className="inline-flex items-center gap-2 rounded-xl bg-[#2563EB] px-6 py-2.5 text-sm font-semibold text-white shadow-xs transition hover:bg-[#1D4ED8] disabled:opacity-50 cursor-pointer"
+              >
+                <Activity className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} />
+                {loading ? 'Running 5-Step Firewall Agent...' : 'Run Trade Firewall Agent'}
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={onConnectWallet}
+                className="inline-flex items-center gap-2 rounded-xl border border-[#BFDBFE] bg-[#EFF6FF] px-5 py-2.5 text-xs font-bold text-[#1D4ED8] transition hover:bg-[#DBEAFE] cursor-pointer"
+              >
+                <Lock className="h-3.5 w-3.5" />
+                Connect Wallet to Run Custom Swap
+              </button>
+            )}
           </div>
         </form>
       </div>
@@ -459,15 +491,26 @@ export function FirewallView({
               </div>
 
               <div className="shrink-0">
-                <button
-                  type="button"
-                  disabled={attesting}
-                  onClick={handleAnchorOnDevnet}
-                  className="inline-flex items-center gap-2 rounded-xl border border-[#CBD5E1] bg-white px-4 py-2.5 text-xs font-bold text-[#0F172A] shadow-2xs transition hover:border-[#2563EB] hover:text-[#2563EB] disabled:opacity-50 cursor-pointer"
-                >
-                  <Lock className="h-3.5 w-3.5 text-[#2563EB]" />
-                  {attesting ? 'Signing Devnet Memo...' : 'Anchor Verdict on Solana Devnet'}
-                </button>
+                {isWalletConnected ? (
+                  <button
+                    type="button"
+                    disabled={attesting}
+                    onClick={handleAnchorOnDevnet}
+                    className="inline-flex items-center gap-2 rounded-xl border border-[#CBD5E1] bg-white px-4 py-2.5 text-xs font-bold text-[#0F172A] shadow-2xs transition hover:border-[#2563EB] hover:text-[#2563EB] disabled:opacity-50 cursor-pointer"
+                  >
+                    <Lock className="h-3.5 w-3.5 text-[#2563EB]" />
+                    {attesting ? 'Signing Devnet Memo...' : 'Anchor Verdict on Solana Devnet'}
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={onConnectWallet}
+                    className="inline-flex items-center gap-2 rounded-xl border border-[#BFDBFE] bg-white px-4 py-2.5 text-xs font-bold text-[#1D4ED8] shadow-2xs transition hover:bg-[#EFF6FF] cursor-pointer"
+                  >
+                    <Lock className="h-3.5 w-3.5 text-[#2563EB]" />
+                    Connect Wallet to Anchor on Devnet
+                  </button>
+                )}
               </div>
             </div>
 

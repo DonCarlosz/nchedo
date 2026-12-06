@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { KeyRound, ShieldAlert, X } from 'lucide-react';
 
 const PROVIDERS = [
@@ -12,6 +12,13 @@ export function ByokModal({ open, onClose, byok, onSave }) {
   const [provider, setProvider] = useState(byok?.provider || 'gemini');
   const [apiKey, setApiKey] = useState(byok?.apiKey || '');
   const [model, setModel] = useState(byok?.model || 'gemini-3.5-flash');
+
+  useEffect(() => {
+    if (!open) return;
+    setProvider(byok?.provider || 'gemini');
+    setApiKey(byok?.apiKey || '');
+    setModel(byok?.model || 'gemini-3.5-flash');
+  }, [open, byok]);
 
   if (!open) return null;
 

@@ -32,6 +32,20 @@ export function sanitizePolicy(raw = {}) {
   };
 }
 
+export function formatPolicyAsRuleSentence(rawPolicy = DEFAULT_NCHEDO_POLICY) {
+  const p = sanitizePolicy(rawPolicy);
+  return [
+    `Require human approval for swaps greater than $${p.humanApprovalAboveUsd.toLocaleString()}`,
+    `require at least $${p.minLiquidityUsd.toLocaleString()} pool liquidity`,
+    `block quote spread greater than ${p.maxQuoteDivergencePct}%`,
+    `block top 10 whales over ${p.maxTop10ExclLpPct}%`,
+    `block dev holding over ${p.maxDevHoldPct}%`,
+    `keep at least ${p.minStablecoinRunwayPct}% in stablecoins`,
+    `cap single volatile asset at ${p.maxSingleVolatileTokenPct}%`,
+    p.allowVerifiedRwaAuthorities ? 'allow verified RWA tokenized stocks' : 'block all RWA issuer authorities',
+  ].join(', ') + '.';
+}
+
 const WORD_NUMBERS = {
   zero: 0, one: 1, two: 2, three: 3, four: 4, five: 5,
   six: 6, seven: 7, eight: 8, nine: 9, ten: 10,
@@ -43,89 +57,116 @@ const WORD_NUMBERS = {
 function normalizeSpokenNumbers(input) {
   let text = String(input || '').toLowerCase();
   text = text.replace(/\b(twenty|thirty|forty|fifty)\s+(five)\b/g, (_, a, b) => `${a}${b}`);
-  text = text.replace(/\b(\d+(?:\.\d+)?)\s*k\b/g, (_, n) => String(Number(n) * 1000));
-  text = text.replace(/\b(\d+(?:\.\d+)?)\s*thousand\b/g, (_, n) => String(Number(n) * 1000));
-  text = text.replace(/\b(\d+(?:\.\d+)?)\s*m(?:illion)?\b/g, (_, n) => String(Number(n) * 1_000_000));
+  text = text.replace(/\b(\d+(?:,\d{3})*(?:\.\d+)?)\s*k\b/g, (_, n) => String(Number(n.replace(/,/g, '')) * 1000));
+  text = text.replace(/\b(\d+(?:,\d{3})*(?:\.\d+)?)\s*thousand\b/g, (_, n) => String(Number(n.replace(/,/g, '')) * 1000));
+  text = text.replace(/\b(\d+(?:,\d{3})*(?:\.\d+)?)\s*m(?:illion)?\b/g, (_, n) => String(Number(n.replace(/,/g, '')) * 1_000_000));
   for (const [word, num] of Object.entries(WORD_NUMBERS)) {
     text = text.replace(new RegExp(`\\b${word}\\b`, 'g'), String(num));
   }
-  // Combine spoken multipliers like "2 100" -> "200" and "5 1000" -> "5000"
   text = text.replace(/\b(\d+)\s+100\b/g, (_, n) => String(Number(n) * 100));
   text = text.replace(/\b(\d+)\s+1000\b/g, (_, n) => String(Number(n) * 1000));
   return text;
 }
 
+function parseCleanNumber(str) {
+  return Number(String(str || '').replace(/,/g, ''));
+}
+
 /**
  * Deterministic plain-English & voice policy compiler (zero LLM hallucination risk).
- * Converts natural speech/text guardrails into enforceable Nchedo Firewall & Treasury limits.
+ * Converts natural speech, typed rules, or guided builder sentences into enforceable Nchedo limits.
  */
 export function parseNaturalPolicy(text, basePolicy = DEFAULT_NCHEDO_POLICY) {
-  const safeInput = String(text || '').slice(0, 1000);
+  const safeInput = String(text || '').slice(0, 1200);
   const policy = sanitizePolicy(basePolicy);
   const normalized = normalizeSpokenNumbers(safeInput);
   const matchedClauses = [];
 
-  // 1. Quote divergence / slippage cap (e.g. "differs more than 2%", "slippage over 3%")
-  const divMatch = normalized.match(/(?:quote|price|diverge\w*|spread|slippage)[^.\n,;]{0,40}?(?:more than|over|above|exceed\w*|max|>)\s*(\d+(?:\.\d+)?)\s*%/);
+  // 1. Quote divergence / slippage cap (supports "greater than 2%", "over 1.5%", "set spread to 1%", "cap slippage at 2%")
+  const divMatch = normalized.match(
+    /(?:quote|price|diverge\w*|spread|slippage)[^.\n,;]{0,48}?(?:greater than|more than|over|above|exceed\w*|max(?:imum)?|at most|cap(?:ped)?\s*(?:at|to)|set\s*(?:at|to)|to|at|<=|>=|>|=)\s*(\d+(?:\.\d+)?)\s*%/
+  );
   if (divMatch) {
-    policy.maxQuoteDivergencePct = Number(divMatch[1]);
-    matchedClauses.push(`Max Quote Divergence: ${policy.maxQuoteDivergencePct}%`);
+    policy.maxQuoteDivergencePct = parseCleanNumber(divMatch[1]);
+    matchedClauses.push(`Max Quote Spread: ${policy.maxQuoteDivergencePct}%`);
   }
 
-  // 2. Minimum pool liquidity (e.g. "liquidity under $50000", "require $75000 liquidity", "at least $100000 liquidity")
+  // 2. Minimum pool liquidity (supports "less than $10,000", "at least $50,000 liquidity", "set liquidity to $25,000")
   const liqMatch =
-    normalized.match(/(?:liquidity|pool|reserve)[^.\n,;]{0,30}?(?:under|below|less than|min\w*|at least|require\w*|<)\s*\$?\s*(\d+(?:,\d{3})*(?:\.\d+)?)/) ||
-    normalized.match(/(?:under|below|less than|at least|require\w*|need\w*|min(?:imum)?)\s*\$?\s*(\d+(?:,\d{3})*(?:\.\d+)?)\s*(?:usd|dollars?)?\s*(?:in\s+)?(?:pool\s+)?(?:liquidity|pool|reserve)/);
+    normalized.match(
+      /(?:liquidity|pool\s*reserve|pool\s*depth|reserve)[^.\n,;]{0,40}?(?:less than|under|below|min(?:imum)?|at least|require\w*|need\w*|set\s*(?:at|to)|to|at|>=|<=|<|=)\s*\$?\s*(\d+(?:,\d{3})*(?:\.\d+)?)(?!\s*%)/
+    ) ||
+    normalized.match(
+      /(?:less than|under|below|at least|require\w*|need\w*|min(?:imum)?)\s*\$?\s*(\d+(?:,\d{3})*(?:\.\d+)?)(?!\s*%)\s*(?:usd|dollars?)?\s*(?:in\s+)?(?:dex\s+)?(?:pool\s+)?(?:liquidity|pool|reserve)/
+    );
   if (liqMatch) {
-    policy.minLiquidityUsd = Number(liqMatch[1].replace(/,/g, ''));
+    policy.minLiquidityUsd = parseCleanNumber(liqMatch[1]);
     matchedClauses.push(`Min Pool Liquidity: $${policy.minLiquidityUsd.toLocaleString()}`);
   }
 
-  // 3. Top-10 non-LP whale concentration (e.g. "top 10 hold over 45%", "whales over 40%")
-  const whaleMatch = normalized.match(/(?:top\s*10|holders?|whales?|concentration)[^.\n,;]{0,35}?(?:over|above|more than|exceed\w*|max|>)\s*(\d+(?:\.\d+)?)\s*%/);
+  // 3. Top-10 non-LP whale concentration
+  const whaleMatch = normalized.match(
+    /(?:top\s*-?\s*10|holders?|whales?|concentration)[^.\n,;]{0,42}?(?:greater than|more than|over|above|exceed\w*|max(?:imum)?|at most|cap(?:ped)?\s*(?:at|to)|set\s*(?:at|to)|to|at|<=|>|=)\s*(\d+(?:\.\d+)?)\s*%/
+  );
   if (whaleMatch) {
-    policy.maxTop10ExclLpPct = Number(whaleMatch[1]);
+    policy.maxTop10ExclLpPct = parseCleanNumber(whaleMatch[1]);
     matchedClauses.push(`Max Top-10 Non-LP Share: ${policy.maxTop10ExclLpPct}%`);
   }
 
-  // 4. Human approval threshold (e.g. "confirm above $200", "human approval over $500")
-  // Excludes percentage numbers via (?!\s*%) and avoids matching "never approve swaps where quote diverges..."
-  const humanMatch = normalized.match(
-    /(?:human\s+approval|human\s+confirm\w*|ask\s+(?:me|human|for\s+approval)|require\s+human|confirm|approval|intercept|leash)[^.\n,;]{0,35}?(?:above|over|more than|exceed\w*|>)\s*\$?\s*(\d+(?:,\d{3})*(?:\.\d+)?)(?!\s*%)/
+  // 4. Creator / Developer wallet holding cap
+  const devMatch = normalized.match(
+    /(?:dev(?:eloper)?|creator|deployer)[^.\n,;]{0,42}?(?:greater than|more than|over|above|exceed\w*|max(?:imum)?|at most|limit(?:ed)?\s*(?:at|to)|cap(?:ped)?\s*(?:at|to)|set\s*(?:at|to)|to|at|<=|>|=)\s*(\d+(?:\.\d+)?)\s*%/
   );
-  if (humanMatch) {
-    policy.humanApprovalAboveUsd = Number(humanMatch[1].replace(/,/g, ''));
-    matchedClauses.push(`Human Approval Above: $${policy.humanApprovalAboveUsd.toLocaleString()}`);
+  if (devMatch) {
+    policy.maxDevHoldPct = parseCleanNumber(devMatch[1]);
+    matchedClauses.push(`Max Dev Holding: ${policy.maxDevHoldPct}%`);
   }
 
-  // 5. Treasury stablecoin runway floor (e.g. "stablecoin runway below 35%", "keep at least 40% in usdc")
+  // 5. Human approval spend cap (supports "greater than $10,000", "above $5000", "swaps over $1,000", excludes %)
+  const humanMatch = normalized.match(
+    /(?:human\s+approval|manual\s+approval|human\s+confirm\w*|ask\s+(?:me|human|for\s+approval)|require\s+(?:human|manual)|confirm|approval|intercept|leash|spend\s*cap|swap\s*(?:value|size|amount)|swaps?)[^.\n,;]{0,48}?(?:greater than|more than|above|over|exceed\w*|at|to|>=|>|=)\s*\$?\s*(\d+(?:,\d{3})*(?:\.\d+)?)(?!\s*%)/
+  );
+  if (humanMatch) {
+    policy.humanApprovalAboveUsd = parseCleanNumber(humanMatch[1]);
+    matchedClauses.push(`Human Approval Greater Than: $${policy.humanApprovalAboveUsd.toLocaleString()}`);
+  }
+
+  // 6. Treasury stablecoin runway floor
   const runwayMatch =
-    normalized.match(/(?:stablecoin|usdc|runway)[^.\n,;]{0,35}?(?:below|under|less than|min\w*|at least|<)\s*(\d+(?:\.\d+)?)\s*%/) ||
-    normalized.match(/(?:at least|keep|minimum)\s*(\d+(?:\.\d+)?)\s*%\s*(?:in\s+)?(?:stablecoins?|usdc|runway)/);
+    normalized.match(
+      /(?:stablecoins?|stables|usdc|runway)[^.\n,;]{0,42}?(?:drop\s+below|less than|below|under|min(?:imum)?|at least|keep|set\s*(?:at|to)|to|at|>=|<|=)\s*(\d+(?:\.\d+)?)\s*%/
+    ) ||
+    normalized.match(
+      /(?:at least|keep|minimum|min)\s*(\d+(?:\.\d+)?)\s*%\s*(?:in\s+)?(?:stablecoins?|stables|usdc|runway)/
+    );
   if (runwayMatch) {
-    policy.minStablecoinRunwayPct = Number(runwayMatch[1]);
+    policy.minStablecoinRunwayPct = parseCleanNumber(runwayMatch[1]);
     matchedClauses.push(`Min Stablecoin Runway: ${policy.minStablecoinRunwayPct}%`);
   }
 
-  // 6. Single-token treasury concentration cap (e.g. "any single token exceeds 30%")
-  const singleMatch = normalized.match(/(?:single\s*token|any\s*token|one\s*asset|exposure)[^.\n,;]{0,35}?(?:exceed\w*|over|above|more than|max|>)\s*(\d+(?:\.\d+)?)\s*%/);
+  // 7. Single-token volatile treasury concentration cap
+  const singleMatch = normalized.match(
+    /(?:single\s*(?:volatile\s*)?(?:token|asset)|any\s*(?:volatile\s*)?(?:token|asset)|one\s*asset|exposure)[^.\n,;]{0,42}?(?:greater than|more than|exceed\w*|over|above|max(?:imum)?|at most|cap(?:ped)?\s*(?:at|to)|set\s*(?:at|to)|to|at|<=|>|=)\s*(\d+(?:\.\d+)?)\s*%/
+  );
   if (singleMatch) {
-    policy.maxSingleVolatileTokenPct = Number(singleMatch[1]);
+    policy.maxSingleVolatileTokenPct = parseCleanNumber(singleMatch[1]);
     matchedClauses.push(`Max Single-Asset Cap: ${policy.maxSingleVolatileTokenPct}%`);
   }
 
-  // 7. RWA issuer authority toggle
-  if (/block\s+(?:all\s+)?rwa|strict\s+no\s+rwa/i.test(normalized)) {
+  // 8. RWA issuer authority toggle
+  if (/block\s+(?:all\s+)?(?:rwa|issuer|mint\/freeze)|strict\s+no\s+rwa|disallow\s+rwa/i.test(normalized)) {
     policy.allowVerifiedRwaAuthorities = false;
     matchedClauses.push('RWA Issuer Authorities: Blocked');
-  } else if (/allow\s+(?:verified\s+)?rwa|tokenized\s+stock/i.test(normalized)) {
+  } else if (/allow\s+(?:verified\s+|regulated\s+)?rwa|exempt\s+rwa|tokenized\s+stock/i.test(normalized)) {
     policy.allowVerifiedRwaAuthorities = true;
     matchedClauses.push('RWA Issuer Authorities: Allowed');
   }
 
+  const finalPolicy = sanitizePolicy(policy);
   return {
     rawInput: safeInput,
-    policy: sanitizePolicy(policy),
+    policy: finalPolicy,
     matchedClauses,
+    formattedRule: formatPolicyAsRuleSentence(finalPolicy),
   };
 }
