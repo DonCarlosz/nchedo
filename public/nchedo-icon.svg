@@ -1,19 +1,25 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
-  <rect width="64" height="64" rx="14" fill="#2563EB" />
-  <path
-    d="M32 10L50 18V31.5C50 43.2 42.3 51.9 32 55C21.7 51.9 14 43.2 14 31.5V18L32 10Z"
-    fill="#FFFFFF"
-    fill-opacity="0.16"
-    stroke="#FFFFFF"
-    stroke-width="2.75"
-    stroke-linejoin="round"
-  />
-  <path
-    d="M24 39V25L40 39V25"
-    stroke="#FFFFFF"
-    stroke-width="3"
-    stroke-linecap="round"
-    stroke-linejoin="round"
-  />
-  <circle cx="40" cy="25" r="2.75" fill="#7DD3FC" />
+  <defs>
+    <linearGradient id="nchedoBg" x1="6" y1="4" x2="58" y2="60" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#1E3A8A"/>
+      <stop offset="55%" stop-color="#2563EB"/>
+      <stop offset="100%" stop-color="#0284C7"/>
+    </linearGradient>
+    <linearGradient id="nchedoShield" x1="16" y1="12" x2="48" y2="52" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#38BDF8" stop-opacity="0.06"/>
+    </linearGradient>
+    <linearGradient id="nchedoAccent" x1="20" y1="18" x2="45" y2="46" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="100%" stop-color="#BAE6FD"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="16" fill="url(#nchedoBg)"/>
+  <rect x="1" y="1" width="62" height="62" rx="15" stroke="#FFFFFF" stroke-opacity="0.18" stroke-width="1.5"/>
+  <!-- Architectural Faceted Crest -->
+  <path d="M32 10.5L49 17.5V31.2C49 41.8 41.9 50.1 32 53.5C22.1 50.1 15 41.8 15 31.2V17.5L32 10.5Z" fill="url(#nchedoShield)" stroke="#FFFFFF" stroke-opacity="0.45" stroke-width="1.5"/>
+  <!-- Precision Geometric N-Monogram / Firewall Lock -->
+  <path d="M22.5 41.5V22.5H27.4L36.6 34.4V22.5H41.5V41.5H36.7L27.4 29.5V41.5H22.5Z" fill="url(#nchedoAccent)"/>
+  <!-- Verification Node Spark -->
+  <rect x="36.6" y="19.5" width="4.9" height="2.4" rx="1.2" fill="#7DD3FC"/>
 </svg>

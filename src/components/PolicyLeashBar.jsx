@@ -364,7 +364,7 @@ export function PolicyLeashBar({
   const isModified = JSON.stringify(policy) !== JSON.stringify(defaultPolicy);
 
   return (
-    <section className="panel-card rounded-2xl p-5">
+    <section className="panel-card rounded-2xl p-4 sm:p-5">
       {/* Header Row */}
       <div className="flex flex-wrap items-center justify-between gap-2.5">
         <div className="flex flex-wrap items-center gap-2">

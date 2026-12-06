@@ -289,6 +289,9 @@ MANDATORY: Attach exact inline citation tags like [CG-1], [CG-2], [${jupCallId}]
         provenance: provEnvelope,
       },
       byok,
+      fast: true,
+      maxOutputTokens: 350,
+      timeoutMs: 12_000,
       fallbackFn: () =>
         `Nchedo verdict: ${decision}. ${targetSafety.token.symbol} trades at $${targetSafety.market.priceUsd} with $${targetSafety.market.totalReserveUsd.toLocaleString()} pool liquidity [${cgCallId}] and ${targetSafety.security.top10ExclLpPct}% top-10 non-LP concentration [${cgCallId}]. Live quote spread vs. CoinGecko fair price is ${quoteCheck.divergencePct ?? 'N/A'}% [${jupCallId}].`,
     });
@@ -455,6 +458,9 @@ MANDATORY: Attach exact inline citation tags [CG-1], [CG-2] from provenance.cita
           provenance: provEnvelope,
         },
         byok,
+        fast: true,
+        maxOutputTokens: 350,
+        timeoutMs: 12_000,
         fallbackFn: () =>
           `Treasury holds $${treasury.summary.totalVerifiedValueUsd.toLocaleString()} across ${treasury.summary.holdingsCount} verified Solana positions with ${treasury.summary.stablecoinRunwayPct}% stablecoin runway [${cgCallId}]. Status: ${treasury.status} (${treasury.breaches.length} policy breach(es)).`,
       });
@@ -549,6 +555,9 @@ Summarize today's biggest market move and top Solana trending pool shift in 2 cr
           provenance: provEnvelope,
         },
         byok,
+        fast: true,
+        maxOutputTokens: 350,
+        timeoutMs: 12_000,
         fallbackFn: () =>
           `Top mover: ${gainers[0]?.name || 'N/A'} (${Number(gainers[0]?.usd_24h_change || 0).toFixed(1)}%) [CG-1]. Top trending Solana pool: ${trendingPools[0]?.name || 'N/A'} ($${(trendingPools[0]?.volume24hUsd || 0).toLocaleString()} 24h vol) [CG-2].`,
       });
