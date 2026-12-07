@@ -32,9 +32,11 @@ It prevents autonomous AI trading agents, developers, and Solana DAO multisigs f
 
 ---
 
-## Screenshot
+## Screenshots
 
 ![Nchedo Trade Firewall Blocking Poisoned Quote](./docs/screenshots/firewall-blocked.png)
+
+![Nchedo Policy Leash and Live Catalyst Watch](./docs/screenshots/catalyst-watch-mcp.png)
 
 ---
 
