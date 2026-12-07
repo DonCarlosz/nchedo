@@ -39,8 +39,8 @@ export function ByokModal({ open, onClose, byok, onSave }) {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#0F172A]/40 p-4 backdrop-blur-xs">
-      <div className="panel-card w-full max-w-md rounded-2xl p-6 shadow-xl">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#0F172A]/40 p-4">
+      <div className="panel-card w-full max-w-md rounded-lg p-6">
         <div className="flex items-center justify-between border-b border-[#E2E8F0] pb-3">
           <div className="flex items-center gap-2">
             <KeyRound className="h-4 w-4 text-[#2563EB]" />
@@ -65,7 +65,7 @@ export function ByokModal({ open, onClose, byok, onSave }) {
             <select
               value={provider}
               onChange={(e) => handleProviderChange(e.target.value)}
-              className="w-full rounded-lg border border-[#CBD5E1] bg-[#F8FAFC] px-3 py-2 text-sm text-[#0F172A] focus:border-[#2563EB] focus:bg-white focus:outline-none"
+              className="w-full rounded border border-[#CBD5E1] bg-[#F8FAFC] px-3 py-2 text-sm text-[#0F172A] focus:border-[#2563EB] focus:bg-white focus:outline-none"
             >
               {PROVIDERS.map((p) => (
                 <option key={p.id} value={p.id}>
@@ -81,7 +81,7 @@ export function ByokModal({ open, onClose, byok, onSave }) {
               type="text"
               value={model}
               onChange={(e) => setModel(e.target.value)}
-              className="w-full rounded-lg border border-[#CBD5E1] bg-[#F8FAFC] px-3 py-2 font-mono text-xs text-[#0F172A] focus:border-[#2563EB] focus:bg-white focus:outline-none"
+              className="w-full rounded border border-[#CBD5E1] bg-[#F8FAFC] px-3 py-2 font-mono text-xs text-[#0F172A] focus:border-[#2563EB] focus:bg-white focus:outline-none"
             />
           </div>
 
@@ -92,11 +92,11 @@ export function ByokModal({ open, onClose, byok, onSave }) {
               value={apiKey}
               onChange={(e) => setApiKey(e.target.value)}
               placeholder="Leave blank to use Nchedo server default"
-              className="w-full rounded-lg border border-[#CBD5E1] bg-[#F8FAFC] px-3 py-2 font-mono text-xs text-[#0F172A] placeholder:text-[#94A3B8] focus:border-[#2563EB] focus:bg-white focus:outline-none"
+              className="w-full rounded border border-[#CBD5E1] bg-[#F8FAFC] px-3 py-2 font-mono text-xs text-[#0F172A] placeholder:text-[#94A3B8] focus:border-[#2563EB] focus:bg-white focus:outline-none"
             />
           </div>
 
-          <div className="flex items-start gap-2 rounded-xl border border-amber-200 bg-amber-50 p-3 text-[11px] text-amber-800">
+          <div className="flex items-start gap-2 rounded border border-amber-200 bg-amber-50 p-3 text-[11px] text-amber-800">
             <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" />
             <span>Hard policy decisions (BLOCKED, INTERCEPTED, APPROVED) are always enforced deterministically and never delegated to any LLM.</span>
           </div>
@@ -110,14 +110,14 @@ export function ByokModal({ open, onClose, byok, onSave }) {
                   onSave(null);
                   onClose();
                 }}
-                className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-semibold text-rose-700 hover:bg-rose-100 cursor-pointer"
+                className="rounded border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-semibold text-rose-700 hover:bg-rose-100 cursor-pointer"
               >
                 Clear Key
               </button>
             )}
             <button
               type="submit"
-              className="rounded-lg bg-[#2563EB] px-4 py-2 text-xs font-semibold text-white hover:bg-[#1D4ED8] cursor-pointer"
+              className="rounded bg-[#2563EB] px-4 py-2 text-xs font-semibold text-white hover:bg-[#1D4ED8] cursor-pointer"
             >
               Save for Session
             </button>

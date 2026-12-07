@@ -89,7 +89,7 @@ export function WatchAndMcpView({ byok, auditRuns = [], onRefreshAuditLog, onIns
   return (
     <div className="space-y-6">
       {/* Autonomous Catalyst Watch */}
-      <div className="panel-card rounded-2xl p-5 sm:p-6">
+      <div className="panel-card rounded-lg p-5 sm:p-6">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
             <Radar className="h-4 w-4 text-[#0EA5E9]" />
@@ -116,7 +116,7 @@ export function WatchAndMcpView({ byok, auditRuns = [], onRefreshAuditLog, onIns
               type="button"
               disabled={loading}
               onClick={() => loadWatch({ silent: false })}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-[#CBD5E1] bg-[#F8FAFC] px-4 py-2 text-xs font-semibold text-[#0F172A] transition hover:border-[#2563EB] disabled:opacity-50 cursor-pointer"
+              className="inline-flex items-center gap-1.5 rounded border border-[#CBD5E1] bg-[#F8FAFC] px-4 py-2 text-xs font-semibold text-[#0F172A] transition hover:border-[#2563EB] disabled:opacity-50 cursor-pointer"
             >
               <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} />
               {loading ? 'Scanning...' : 'Refresh Live Watch'}
@@ -125,7 +125,7 @@ export function WatchAndMcpView({ byok, auditRuns = [], onRefreshAuditLog, onIns
         </div>
 
         {error && (
-          <div className="mt-3 rounded-lg border border-rose-200 bg-rose-50 p-3 text-xs text-rose-700">
+          <div className="mt-3 rounded border border-rose-200 bg-rose-50 p-3 text-xs text-rose-700">
             {error}
           </div>
         )}
@@ -141,7 +141,7 @@ export function WatchAndMcpView({ byok, auditRuns = [], onRefreshAuditLog, onIns
             />
 
             <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
-              <div className="rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-4 lg:col-span-6">
+              <div className="rounded border border-[#E2E8F0] bg-[#F8FAFC] p-4 lg:col-span-6">
                 <h4 className="mb-3 font-display text-xs font-bold uppercase tracking-wider text-[#0F172A]">
                   Trending Solana Pools (Click to Audit in Firewall)
                 </h4>
@@ -149,7 +149,7 @@ export function WatchAndMcpView({ byok, auditRuns = [], onRefreshAuditLog, onIns
                   {(watchData.trendingPools || []).map((pool) => (
                     <div
                       key={`${pool.mint}-${pool.name}`}
-                      className="flex items-center justify-between gap-2 rounded-xl border border-[#E2E8F0] bg-white px-3.5 py-2.5 text-xs"
+                      className="flex items-center justify-between gap-2 rounded border border-[#E2E8F0] bg-white px-3.5 py-2.5 text-xs"
                     >
                       <div className="min-w-0">
                         <div className="truncate font-bold text-[#0F172A]">{pool.name}</div>
@@ -169,7 +169,7 @@ export function WatchAndMcpView({ byok, auditRuns = [], onRefreshAuditLog, onIns
                         <button
                           type="button"
                           onClick={() => onInspectMintInFirewall?.(pool.mint)}
-                          className="inline-flex items-center gap-1 rounded-lg bg-[#2563EB] px-2.5 py-1.5 font-mono text-[11px] font-semibold text-white hover:bg-[#1D4ED8] cursor-pointer"
+                          className="inline-flex items-center gap-1 rounded bg-[#2563EB] px-2.5 py-1.5 font-mono text-[11px] font-semibold text-white hover:bg-[#1D4ED8] cursor-pointer"
                         >
                           <Shield className="h-3 w-3" />
                           Audit
@@ -182,7 +182,7 @@ export function WatchAndMcpView({ byok, auditRuns = [], onRefreshAuditLog, onIns
 
               <div className="space-y-4 lg:col-span-6">
                 <div className="grid grid-cols-2 gap-3">
-                  <div className="rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-4">
+                  <div className="rounded border border-[#E2E8F0] bg-[#F8FAFC] p-4">
                     <div className="mb-2 flex items-center gap-1 font-mono text-[10px] font-bold uppercase text-emerald-700">
                       <TrendingUp className="h-3.5 w-3.5" />
                       Top 24h Gainers
@@ -196,7 +196,7 @@ export function WatchAndMcpView({ byok, auditRuns = [], onRefreshAuditLog, onIns
                       ))}
                     </div>
                   </div>
-                  <div className="rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-4">
+                  <div className="rounded border border-[#E2E8F0] bg-[#F8FAFC] p-4">
                     <div className="mb-2 flex items-center gap-1 font-mono text-[10px] font-bold uppercase text-rose-700">
                       <TrendingDown className="h-3.5 w-3.5" />
                       Top 24h Losers
@@ -212,7 +212,7 @@ export function WatchAndMcpView({ byok, auditRuns = [], onRefreshAuditLog, onIns
                   </div>
                 </div>
 
-                <div className="rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-4">
+                <div className="rounded border border-[#E2E8F0] bg-[#F8FAFC] p-4">
                   <div className="mb-2 font-mono text-[10px] font-bold uppercase text-[#2563EB]">
                     CoinGecko AI Coin Insights Feed
                   </div>
@@ -232,7 +232,7 @@ export function WatchAndMcpView({ byok, auditRuns = [], onRefreshAuditLog, onIns
 
       {/* Installable MCP Server + Live Session Audit Log */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-        <div className="panel-card rounded-2xl p-5 sm:p-6">
+        <div className="panel-card rounded-lg p-5 sm:p-6">
           <div className="flex items-center justify-between gap-2 border-b border-[#E2E8F0] pb-3">
             <div className="flex items-center gap-2">
               <Terminal className="h-4 w-4 text-[#2563EB]" />
@@ -243,7 +243,7 @@ export function WatchAndMcpView({ byok, auditRuns = [], onRefreshAuditLog, onIns
             <button
               type="button"
               onClick={copyMcp}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-[#CBD5E1] bg-[#F8FAFC] px-3 py-1.5 text-xs font-semibold text-[#0F172A] hover:border-[#2563EB] cursor-pointer"
+              className="inline-flex items-center gap-1.5 rounded border border-[#CBD5E1] bg-[#F8FAFC] px-3 py-1.5 text-xs font-semibold text-[#0F172A] hover:border-[#2563EB] cursor-pointer"
             >
               {copiedMcp ? <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600" /> : <Copy className="h-3.5 w-3.5" />}
               {copiedMcp ? 'Copied Config' : 'Copy MCP JSON'}
@@ -264,19 +264,19 @@ export function WatchAndMcpView({ byok, auditRuns = [], onRefreshAuditLog, onIns
             ].map((tool) => (
               <span
                 key={tool}
-                className="rounded-md border border-[#BFDBFE] bg-[#EFF6FF] px-2.5 py-0.5 font-semibold text-[#1D4ED8]"
+                className="rounded border border-[#BFDBFE] bg-[#EFF6FF] px-2.5 py-0.5 font-semibold text-[#1D4ED8]"
               >
                 {tool}
               </span>
             ))}
           </div>
 
-          <pre className="mt-3.5 overflow-x-auto rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-4 font-mono text-[11px] leading-relaxed text-[#0F172A]">
+          <pre className="mt-3.5 overflow-x-auto rounded border border-[#E2E8F0] bg-[#F8FAFC] p-4 font-mono text-[11px] leading-relaxed text-[#0F172A]">
             {MCP_CONFIG_SNIPPET}
           </pre>
         </div>
 
-        <div className="panel-card rounded-2xl p-5 sm:p-6">
+        <div className="panel-card rounded-lg p-5 sm:p-6">
           <div className="flex items-center justify-between border-b border-[#E2E8F0] pb-3">
             <div className="flex items-center gap-2">
               <History className="h-4 w-4 text-[#0EA5E9]" />
@@ -296,12 +296,12 @@ export function WatchAndMcpView({ byok, auditRuns = [], onRefreshAuditLog, onIns
               {auditRuns.map((run) => (
                 <div
                   key={run.runId}
-                  className="rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-3.5 py-2.5 text-xs"
+                  className="rounded border border-[#E2E8F0] bg-[#F8FAFC] px-3.5 py-2.5 text-xs"
                 >
                   <div className="flex items-center justify-between gap-2 font-mono">
                     <span className="font-bold text-[#0F172A]">{run.pair}</span>
                     <span
-                      className={`rounded-md px-2 py-0.5 text-[10px] font-bold ${
+                      className={`rounded px-2 py-0.5 text-[10px] font-bold ${
                         run.decision === 'APPROVED_AUTONOMOUS' || run.decision === 'COMPLIANT'
                           ? 'bg-emerald-100 text-emerald-700'
                           : run.decision === 'HUMAN_APPROVAL_REQUIRED' || run.decision === 'WATCH'

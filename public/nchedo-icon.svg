@@ -1,25 +1,47 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
   <defs>
-    <linearGradient id="nchedoBg" x1="6" y1="4" x2="58" y2="60" gradientUnits="userSpaceOnUse">
+    <!-- Left Facet: Deep Sentinel Navy to Midnight Slate -->
+    <linearGradient id="nchedoLeft" x1="8" y1="6" x2="34" y2="60" gradientUnits="userSpaceOnUse">
       <stop offset="0%" stop-color="#1E3A8A"/>
-      <stop offset="55%" stop-color="#2563EB"/>
-      <stop offset="100%" stop-color="#0284C7"/>
+      <stop offset="55%" stop-color="#0F172A"/>
+      <stop offset="100%" stop-color="#0B132B"/>
     </linearGradient>
-    <linearGradient id="nchedoShield" x1="16" y1="12" x2="48" y2="52" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.22"/>
-      <stop offset="100%" stop-color="#38BDF8" stop-opacity="0.06"/>
+    <!-- Right Facet: Electric Cobalt to Ocean Cyan -->
+    <linearGradient id="nchedoRight" x1="32" y1="4" x2="56" y2="56" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#2563EB"/>
+      <stop offset="60%" stop-color="#1D4ED8"/>
+      <stop offset="100%" stop-color="#0369A1"/>
     </linearGradient>
-    <linearGradient id="nchedoAccent" x1="20" y1="18" x2="45" y2="46" gradientUnits="userSpaceOnUse">
+    <!-- Razor Firewall Diagonal Ribbon (Pure Crisp White to Ice) -->
+    <linearGradient id="nchedoRibbon" x1="19" y1="21" x2="45" y2="44" gradientUnits="userSpaceOnUse">
       <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="70%" stop-color="#F0F9FF"/>
       <stop offset="100%" stop-color="#BAE6FD"/>
     </linearGradient>
+    <!-- Luminous Sky Right Pillar -->
+    <linearGradient id="nchedoCyan" x1="39" y1="20" x2="45" y2="44" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#7DD3FC"/>
+      <stop offset="100%" stop-color="#38BDF8"/>
+    </linearGradient>
   </defs>
-  <rect width="64" height="64" rx="16" fill="url(#nchedoBg)"/>
-  <rect x="1" y="1" width="62" height="62" rx="15" stroke="#FFFFFF" stroke-opacity="0.18" stroke-width="1.5"/>
-  <!-- Architectural Faceted Crest -->
-  <path d="M32 10.5L49 17.5V31.2C49 41.8 41.9 50.1 32 53.5C22.1 50.1 15 41.8 15 31.2V17.5L32 10.5Z" fill="url(#nchedoShield)" stroke="#FFFFFF" stroke-opacity="0.45" stroke-width="1.5"/>
-  <!-- Precision Geometric N-Monogram / Firewall Lock -->
-  <path d="M22.5 41.5V22.5H27.4L36.6 34.4V22.5H41.5V41.5H36.7L27.4 29.5V41.5H22.5Z" fill="url(#nchedoAccent)"/>
-  <!-- Verification Node Spark -->
-  <rect x="36.6" y="19.5" width="4.9" height="2.4" rx="1.2" fill="#7DD3FC"/>
+
+  <!-- Sculpted 6-Facet Architectural Citadel Shield (NOT a rounded box) -->
+  <polygon points="32,3 56,12 53,37 32,61 11,37 8,12" fill="url(#nchedoLeft)"/>
+  <!-- Right Split-Bevel Light Facet -->
+  <polygon points="32,3 56,12 53,37 32,61" fill="url(#nchedoRight)"/>
+  <!-- Precision Inset Architectural Frame -->
+  <polygon points="32,6.2 52.8,14 50.1,35.8 32,56.6 13.9,35.8 11.2,14" stroke="#93C5FD" stroke-opacity="0.45" stroke-width="1.25"/>
+
+  <!-- Crown Sentinel Diamond -->
+  <polygon points="32,10.5 34.8,13.5 32,16.5 29.2,13.5" fill="#7DD3FC"/>
+
+  <!-- Interlocking Architectural N-Firewall Monogram (Optically Centered & Chamfered) -->
+  <!-- Left Armored Pillar -->
+  <polygon points="19,22.8 25,20.5 25,44 19,39.8" fill="#E2E8F0"/>
+  <!-- Right Guard Pillar -->
+  <polygon points="39,20.5 45,22.8 45,39.8 39,44" fill="url(#nchedoCyan)"/>
+  <!-- Precision Beveled Firewall Cross-Beam (Front-Layered Fold) -->
+  <polygon points="19,22.8 25.4,20.5 45,39.8 38.6,44" fill="url(#nchedoRibbon)"/>
+  <!-- Center Firewall Cutout Node -->
+  <polygon points="32,28.5 35.1,32 32,35.5 28.9,32" fill="#0F172A"/>
 </svg>

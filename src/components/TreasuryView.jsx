@@ -158,7 +158,7 @@ export function TreasuryView({
 
   return (
     <div className="space-y-6">
-      <div className="panel-card rounded-2xl p-5 sm:p-6">
+      <div className="panel-card rounded-lg p-5 sm:p-6">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h3 className="font-display text-sm font-bold uppercase tracking-wide text-[#0F172A]">
@@ -191,7 +191,7 @@ export function TreasuryView({
                 setWalletAddress(p.address);
                 runAudit(p.address);
               }}
-              className="rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-3.5 text-left transition hover:border-[#2563EB] hover:bg-[#EFF6FF] cursor-pointer"
+              className="rounded border border-[#E2E8F0] bg-[#F8FAFC] p-3.5 text-left transition hover:border-[#2563EB] hover:bg-[#EFF6FF] cursor-pointer"
             >
               <div className="font-display text-xs font-bold text-[#0F172A]">{p.label}</div>
               <div className="mt-0.5 truncate font-mono text-[11px] font-medium text-[#2563EB]">{p.address}</div>
@@ -221,13 +221,13 @@ export function TreasuryView({
                 ? 'Enter any Solana DAO Treasury or Squads Vault address...'
                 : 'Connect your Solana wallet to audit custom treasury addresses (presets above work read-only)...'
             }
-            className="flex-1 rounded-xl border border-[#CBD5E1] bg-[#F8FAFC] px-4 py-2.5 font-mono text-xs text-[#0F172A] placeholder:text-[#94A3B8] disabled:cursor-not-allowed disabled:opacity-65 focus:border-[#2563EB] focus:bg-white focus:outline-none"
+            className="flex-1 rounded border border-[#CBD5E1] bg-[#F8FAFC] px-4 py-2.5 font-mono text-xs text-[#0F172A] placeholder:text-[#94A3B8] disabled:cursor-not-allowed disabled:opacity-65 focus:border-[#2563EB] focus:bg-white focus:outline-none"
           />
           {isWalletConnected ? (
             <button
               type="submit"
               disabled={loading || !walletAddress.trim()}
-              className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#2563EB] px-6 py-2.5 text-sm font-semibold text-white transition hover:bg-[#1D4ED8] disabled:opacity-50 cursor-pointer"
+              className="inline-flex items-center justify-center gap-2 rounded bg-[#2563EB] px-6 py-2.5 text-sm font-semibold text-white transition hover:bg-[#1D4ED8] disabled:opacity-50 cursor-pointer"
             >
               <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} />
               {loading ? 'Auditing Treasury...' : 'Audit Custom Treasury'}
@@ -236,7 +236,7 @@ export function TreasuryView({
             <button
               type="button"
               onClick={onConnectWallet}
-              className="inline-flex items-center justify-center gap-2 rounded-xl border border-[#BFDBFE] bg-[#EFF6FF] px-5 py-2.5 text-xs font-bold text-[#1D4ED8] transition hover:bg-[#DBEAFE] cursor-pointer"
+              className="inline-flex items-center justify-center gap-2 rounded border border-[#BFDBFE] bg-[#EFF6FF] px-5 py-2.5 text-xs font-bold text-[#1D4ED8] transition hover:bg-[#DBEAFE] cursor-pointer"
             >
               <Lock className="h-3.5 w-3.5" />
               Connect Wallet for Custom Audit
@@ -246,7 +246,7 @@ export function TreasuryView({
       </div>
 
       {error && (
-        <div className="rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm font-medium text-rose-700">
+        <div className="rounded border border-rose-200 bg-rose-50 p-4 text-sm font-medium text-rose-700">
           {error}
         </div>
       )}
@@ -255,7 +255,7 @@ export function TreasuryView({
         <div className="space-y-5">
           {/* Summary KPI Row */}
           <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-            <div className="panel-card rounded-2xl p-4">
+            <div className="panel-card rounded-lg p-4">
               <div className="font-mono text-[10px] font-semibold uppercase text-[#64748B]">Verified Treasury Value</div>
               <div className="mt-1 font-display text-2xl font-bold text-[#0F172A]">
                 ${Number(result.summary.totalVerifiedValueUsd || 0).toLocaleString()}
@@ -265,7 +265,7 @@ export function TreasuryView({
               </div>
             </div>
 
-            <div className="panel-card rounded-2xl p-4">
+            <div className="panel-card rounded-lg p-4">
               <div className="flex items-center justify-between font-mono text-[10px] font-semibold uppercase text-[#64748B]">
                 <span>Stablecoin Runway</span>
                 <span>Min {targetRunway}%</span>
@@ -277,18 +277,18 @@ export function TreasuryView({
               >
                 {runwayPct}%
               </div>
-              <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-[#E2E8F0]">
+              <div className="mt-2 h-2 w-full overflow-hidden rounded bg-[#E2E8F0]">
                 <div
-                  className={`h-full rounded-full transition-all duration-500 ${runwayPct < targetRunway ? 'bg-rose-500' : 'bg-emerald-500'}`}
+                  className={`h-full rounded transition-all duration-500 ${runwayPct < targetRunway ? 'bg-rose-500' : 'bg-emerald-500'}`}
                   style={{ width: `${Math.min(100, Math.max(2, runwayPct))}%` }}
                 />
               </div>
             </div>
 
-            <div className="panel-card rounded-2xl p-4">
+            <div className="panel-card rounded-lg p-4">
               <div className="font-mono text-[10px] font-semibold uppercase text-[#64748B]">Policy Status</div>
               <div className="mt-2">
-                <span className={`inline-flex rounded-lg border px-2.5 py-1 font-mono text-xs font-bold ${statusBadge(result.status)}`}>
+                <span className={`inline-flex rounded border px-2.5 py-1 font-mono text-xs font-bold ${statusBadge(result.status)}`}>
                   {result.status}
                 </span>
               </div>
@@ -297,7 +297,7 @@ export function TreasuryView({
               </div>
             </div>
 
-            <div className="panel-card rounded-2xl p-4">
+            <div className="panel-card rounded-lg p-4">
               <div className="font-mono text-[10px] font-semibold uppercase text-[#64748B]">Wallet PnL (CoinGecko)</div>
               <div className="mt-1.5 space-y-1 font-mono text-xs text-[#334155]">
                 <div>
@@ -332,7 +332,7 @@ export function TreasuryView({
             {/* Breaches + Squads Proposal */}
             <div className="space-y-5 xl:col-span-5">
               {result.breaches?.length > 0 && (
-                <div className="panel-card rounded-2xl p-5">
+                <div className="panel-card rounded-lg p-5">
                   <div className="mb-3 flex items-center justify-between gap-2">
                     <h4 className="flex items-center gap-1.5 font-display text-xs font-bold uppercase tracking-wider text-rose-700">
                       <ShieldAlert className="h-4 w-4" />
@@ -352,7 +352,7 @@ export function TreasuryView({
                     {(showAllBreaches ? result.breaches : result.breaches.slice(0, 6)).map((b, i) => (
                       <div
                         key={i}
-                        className="flex items-start gap-2.5 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs text-rose-900"
+                        className="flex items-start gap-2.5 rounded border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs text-rose-900"
                       >
                         <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-rose-600" />
                         <div>
@@ -368,7 +368,7 @@ export function TreasuryView({
               )}
 
               {result.squadsProposal && (
-                <div className="panel-card rounded-2xl p-5">
+                <div className="panel-card rounded-lg p-5">
                   <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E2E8F0] pb-3">
                     <div className="flex items-center gap-2">
                       <Landmark className="h-4 w-4 text-[#2563EB]" />
@@ -382,7 +382,7 @@ export function TreasuryView({
                           <button
                             type="button"
                             onClick={handleCopyProposal}
-                            className="inline-flex items-center gap-1.5 rounded-lg border border-[#CBD5E1] bg-[#F8FAFC] px-3 py-1.5 text-xs font-semibold text-[#0F172A] transition hover:border-[#2563EB] cursor-pointer"
+                            className="inline-flex items-center gap-1.5 rounded border border-[#CBD5E1] bg-[#F8FAFC] px-3 py-1.5 text-xs font-semibold text-[#0F172A] transition hover:border-[#2563EB] cursor-pointer"
                           >
                             {copied ? <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600" /> : <Copy className="h-3.5 w-3.5" />}
                             {copied ? 'Copied JSON' : 'Copy JSON'}
@@ -390,7 +390,7 @@ export function TreasuryView({
                           <button
                             type="button"
                             onClick={handleDownloadProposal}
-                            className="inline-flex items-center gap-1.5 rounded-lg bg-[#2563EB] px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-[#1D4ED8] cursor-pointer"
+                            className="inline-flex items-center gap-1.5 rounded bg-[#2563EB] px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-[#1D4ED8] cursor-pointer"
                           >
                             <Download className="h-3.5 w-3.5" />
                             Export JSON
@@ -400,7 +400,7 @@ export function TreasuryView({
                         <button
                           type="button"
                           onClick={onConnectWallet}
-                          className="inline-flex items-center gap-1.5 rounded-lg border border-[#BFDBFE] bg-[#EFF6FF] px-3 py-1.5 text-xs font-bold text-[#1D4ED8] transition hover:bg-[#DBEAFE] cursor-pointer"
+                          className="inline-flex items-center gap-1.5 rounded border border-[#BFDBFE] bg-[#EFF6FF] px-3 py-1.5 text-xs font-bold text-[#1D4ED8] transition hover:bg-[#DBEAFE] cursor-pointer"
                         >
                           <Wallet className="h-3.5 w-3.5" />
                           Connect Wallet to Export Proposal
@@ -409,7 +409,7 @@ export function TreasuryView({
                     </div>
                   </div>
 
-                  <pre className="mt-3 max-h-72 overflow-auto rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-3.5 font-mono text-[11px] leading-relaxed text-[#0F172A]">
+                  <pre className="mt-3 max-h-72 overflow-auto rounded border border-[#E2E8F0] bg-[#F8FAFC] p-3.5 font-mono text-[11px] leading-relaxed text-[#0F172A]">
                     {JSON.stringify(result.squadsProposal, null, 2)}
                   </pre>
                 </div>
@@ -417,7 +417,7 @@ export function TreasuryView({
             </div>
 
             {/* Verified Holdings Table */}
-            <div className="panel-card overflow-hidden rounded-2xl p-5 xl:col-span-7">
+            <div className="panel-card overflow-hidden rounded-lg p-5 xl:col-span-7">
               <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
                 <h4 className="font-display text-xs font-bold uppercase tracking-wider text-[#0F172A]">
                   Verified Treasury Positions (Top {Math.min(12, result.holdings.length)})

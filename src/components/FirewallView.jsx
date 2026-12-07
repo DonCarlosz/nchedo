@@ -289,7 +289,7 @@ export function FirewallView({
   return (
     <div className="space-y-6">
       {incomingFrom && initialParams.outputMint && (
-        <div className="flex items-center justify-between gap-2 rounded-xl border border-[#0EA5E9]/40 bg-[#EFF6FF] px-4 py-2.5 text-xs text-[#1E3A8A]">
+        <div className="flex items-center justify-between gap-2 rounded border border-[#0EA5E9]/40 bg-[#EFF6FF] px-4 py-2.5 text-xs text-[#1E3A8A]">
           <span>
             Imported token mint <code className="font-mono font-semibold text-[#2563EB]">{initialParams.outputMint}</code> via cross-app handoff from{' '}
             <strong className="capitalize">{incomingFrom}</strong>.
@@ -298,7 +298,7 @@ export function FirewallView({
       )}
 
       {/* Stress-Test Presets & Swap Proposal Form */}
-      <div className="panel-card rounded-2xl p-5 sm:p-6">
+      <div className="panel-card rounded-lg p-5 sm:p-6">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
           <div>
             <h3 className="font-display text-sm font-bold tracking-wide text-[#0F172A] uppercase">
@@ -324,7 +324,7 @@ export function FirewallView({
               type="button"
               disabled={loading || loadingFresh}
               onClick={handleLiveRiskyPool}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-rose-200 bg-rose-50 px-4 py-2 text-xs font-bold text-rose-700 transition hover:bg-rose-100 disabled:opacity-50 cursor-pointer"
+              className="inline-flex items-center gap-1.5 rounded border border-rose-200 bg-rose-50 px-4 py-2 text-xs font-bold text-rose-700 transition hover:bg-rose-100 disabled:opacity-50 cursor-pointer"
             >
               <Flame className="h-3.5 w-3.5 text-rose-600" />
               {loadingFresh ? 'Scanning Solana New Pools...' : 'Test Live Risky New Pool'}
@@ -339,7 +339,7 @@ export function FirewallView({
               type="button"
               disabled={loading}
               onClick={() => handlePresetClick(p)}
-              className="group rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-3.5 text-left transition hover:border-[#2563EB] hover:bg-[#EFF6FF] disabled:opacity-50 cursor-pointer"
+              className="group rounded border border-[#E2E8F0] bg-[#F8FAFC] p-3.5 text-left transition hover:border-[#2563EB] hover:bg-[#EFF6FF] disabled:opacity-50 cursor-pointer"
             >
               <div className="flex items-center justify-between gap-1">
                 <span className="rounded bg-[#DBEAFE] px-1.5 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider text-[#1D4ED8]">
@@ -354,7 +354,7 @@ export function FirewallView({
         </div>
 
         {freshLabel && (
-          <div className="mt-3 rounded-lg border border-rose-200 bg-rose-50 px-3.5 py-2 font-mono text-xs font-medium text-rose-700">
+          <div className="mt-3 rounded border border-rose-200 bg-rose-50 px-3.5 py-2 font-mono text-xs font-medium text-rose-700">
             {freshLabel}
           </div>
         )}
@@ -379,7 +379,7 @@ export function FirewallView({
               disabled={!isWalletConnected}
               value={inputMint}
               onChange={(e) => setInputMint(e.target.value)}
-              className="w-full rounded-xl border border-[#CBD5E1] bg-[#F8FAFC] px-3.5 py-2.5 font-mono text-xs text-[#0F172A] disabled:cursor-not-allowed disabled:opacity-65 focus:border-[#2563EB] focus:bg-white focus:outline-none"
+              className="w-full rounded border border-[#CBD5E1] bg-[#F8FAFC] px-3.5 py-2.5 font-mono text-xs text-[#0F172A] disabled:cursor-not-allowed disabled:opacity-65 focus:border-[#2563EB] focus:bg-white focus:outline-none"
             />
           </div>
 
@@ -392,7 +392,7 @@ export function FirewallView({
               disabled={!isWalletConnected}
               value={outputMint}
               onChange={(e) => setOutputMint(e.target.value)}
-              className="w-full rounded-xl border border-[#CBD5E1] bg-[#F8FAFC] px-3.5 py-2.5 font-mono text-xs text-[#0F172A] disabled:cursor-not-allowed disabled:opacity-65 focus:border-[#2563EB] focus:bg-white focus:outline-none"
+              className="w-full rounded border border-[#CBD5E1] bg-[#F8FAFC] px-3.5 py-2.5 font-mono text-xs text-[#0F172A] disabled:cursor-not-allowed disabled:opacity-65 focus:border-[#2563EB] focus:bg-white focus:outline-none"
             />
           </div>
 
@@ -407,7 +407,7 @@ export function FirewallView({
               disabled={!isWalletConnected}
               value={inputAmountUi}
               onChange={(e) => setInputAmountUi(e.target.value)}
-              className="w-full rounded-xl border border-[#CBD5E1] bg-[#F8FAFC] px-3.5 py-2.5 font-mono text-xs text-[#0F172A] disabled:cursor-not-allowed disabled:opacity-65 focus:border-[#2563EB] focus:bg-white focus:outline-none"
+              className="w-full rounded border border-[#CBD5E1] bg-[#F8FAFC] px-3.5 py-2.5 font-mono text-xs text-[#0F172A] disabled:cursor-not-allowed disabled:opacity-65 focus:border-[#2563EB] focus:bg-white focus:outline-none"
             />
           </div>
 
@@ -423,7 +423,7 @@ export function FirewallView({
               placeholder="Live (0)"
               value={simulatedBadQuotePct}
               onChange={(e) => setSimulatedBadQuotePct(e.target.value)}
-              className="w-full rounded-xl border border-[#CBD5E1] bg-[#F8FAFC] px-3.5 py-2.5 font-mono text-xs text-[#0F172A] placeholder:text-[#94A3B8] disabled:cursor-not-allowed disabled:opacity-65 focus:border-rose-500 focus:bg-white focus:outline-none"
+              className="w-full rounded border border-[#CBD5E1] bg-[#F8FAFC] px-3.5 py-2.5 font-mono text-xs text-[#0F172A] placeholder:text-[#94A3B8] disabled:cursor-not-allowed disabled:opacity-65 focus:border-rose-500 focus:bg-white focus:outline-none"
             />
           </div>
 
@@ -437,7 +437,7 @@ export function FirewallView({
               <button
                 type="submit"
                 disabled={loading}
-                className="inline-flex items-center gap-2 rounded-xl bg-[#2563EB] px-6 py-2.5 text-sm font-semibold text-white shadow-xs transition hover:bg-[#1D4ED8] disabled:opacity-50 cursor-pointer"
+                className="inline-flex items-center gap-2 rounded bg-[#2563EB] px-6 py-2.5 text-sm font-semibold text-white transition hover:bg-[#1D4ED8] disabled:opacity-50 cursor-pointer"
               >
                 <Activity className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} />
                 {loading ? 'Running 5-Step Firewall Agent...' : 'Run Trade Firewall Agent'}
@@ -446,7 +446,7 @@ export function FirewallView({
               <button
                 type="button"
                 onClick={onConnectWallet}
-                className="inline-flex items-center gap-2 rounded-xl border border-[#BFDBFE] bg-[#EFF6FF] px-5 py-2.5 text-xs font-bold text-[#1D4ED8] transition hover:bg-[#DBEAFE] cursor-pointer"
+                className="inline-flex items-center gap-2 rounded border border-[#BFDBFE] bg-[#EFF6FF] px-5 py-2.5 text-xs font-bold text-[#1D4ED8] transition hover:bg-[#DBEAFE] cursor-pointer"
               >
                 <Lock className="h-3.5 w-3.5" />
                 Connect Wallet to Run Custom Swap
@@ -457,7 +457,7 @@ export function FirewallView({
       </div>
 
       {error && (
-        <div className="rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm font-medium text-rose-700">
+        <div className="rounded border border-rose-200 bg-rose-50 p-4 text-sm font-medium text-rose-700">
           {error}
         </div>
       )}
@@ -466,26 +466,26 @@ export function FirewallView({
       {result && vStyle && (
         <div className="space-y-5">
           {/* Primary Verdict Banner */}
-          <div className={`rounded-2xl border p-5 sm:p-6 ${vStyle.border} ${vStyle.bg}`}>
+          <div className={`rounded-lg border p-5 sm:p-6 ${vStyle.border} ${vStyle.bg}`}>
             <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
               <div className="flex items-start gap-3.5">
-                <div className="rounded-xl bg-white p-2.5 shadow-2xs border border-black/5">
+                <div className="rounded bg-white p-2.5 border border-black/5">
                   <VerdictIcon className={`h-7 w-7 ${vStyle.text}`} />
                 </div>
                 <div>
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className={`rounded-md px-2.5 py-0.5 font-mono text-xs font-bold ${vStyle.badge}`}>
+                    <span className={`rounded px-2.5 py-0.5 font-mono text-xs font-bold ${vStyle.badge}`}>
                       {vStyle.label}
                     </span>
                     <span className="font-mono text-xs text-[#475569]">Run {result.runId}</span>
                     {result.targetSafety.token.isRwa && (
-                      <span className="inline-flex items-center gap-1 rounded-md border border-[#0EA5E9]/40 bg-[#EFF6FF] px-2.5 py-0.5 font-mono text-[11px] font-semibold text-[#0369A1]">
+                      <span className="inline-flex items-center gap-1 rounded border border-[#0EA5E9]/40 bg-[#EFF6FF] px-2.5 py-0.5 font-mono text-[11px] font-semibold text-[#0369A1]">
                         <BadgeCheck className="h-3.5 w-3.5" />
                         VERIFIED RWA · {result.targetSafety.token.rwaIssuer?.name || 'Issuer'}
                       </span>
                     )}
                     {result.swap.isSimulatedAdversarialQuote && (
-                      <span className="rounded-md border border-rose-300 bg-rose-100 px-2 py-0.5 font-mono text-[11px] font-semibold text-rose-700">
+                      <span className="rounded border border-rose-300 bg-rose-100 px-2 py-0.5 font-mono text-[11px] font-semibold text-rose-700">
                         SIMULATED ADVERSARIAL QUOTE
                       </span>
                     )}
@@ -506,7 +506,7 @@ export function FirewallView({
                     type="button"
                     disabled={attesting}
                     onClick={handleAnchorOnDevnet}
-                    className="inline-flex items-center gap-2 rounded-xl border border-[#CBD5E1] bg-white px-4 py-2.5 text-xs font-bold text-[#0F172A] shadow-2xs transition hover:border-[#2563EB] hover:text-[#2563EB] disabled:opacity-50 cursor-pointer"
+                    className="inline-flex items-center gap-2 rounded border border-[#CBD5E1] bg-white px-4 py-2.5 text-xs font-bold text-[#0F172A] transition hover:border-[#2563EB] hover:text-[#2563EB] disabled:opacity-50 cursor-pointer"
                   >
                     <Lock className="h-3.5 w-3.5 text-[#2563EB]" />
                     {attesting ? 'Signing Devnet Memo...' : 'Anchor Verdict on Solana Devnet'}
@@ -515,7 +515,7 @@ export function FirewallView({
                   <button
                     type="button"
                     onClick={onConnectWallet}
-                    className="inline-flex items-center gap-2 rounded-xl border border-[#BFDBFE] bg-white px-4 py-2.5 text-xs font-bold text-[#1D4ED8] shadow-2xs transition hover:bg-[#EFF6FF] cursor-pointer"
+                    className="inline-flex items-center gap-2 rounded border border-[#BFDBFE] bg-white px-4 py-2.5 text-xs font-bold text-[#1D4ED8] transition hover:bg-[#EFF6FF] cursor-pointer"
                   >
                     <Lock className="h-3.5 w-3.5 text-[#2563EB]" />
                     Connect Wallet to Anchor on Devnet
@@ -539,13 +539,13 @@ export function FirewallView({
             )}
 
             {attestError && (
-              <div className="mt-3 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-800">
+              <div className="mt-3 rounded border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-800">
                 {attestError}
               </div>
             )}
 
             {attestReceipt && (
-              <div className="mt-4 rounded-2xl border border-emerald-200 bg-white p-4 text-xs space-y-3 shadow-2xs">
+              <div className="mt-4 rounded-lg border border-emerald-200 bg-white p-4 text-xs space-y-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex items-center gap-2 text-emerald-700">
                     <CheckCircle2 className="h-4 w-4 shrink-0" />
@@ -553,7 +553,7 @@ export function FirewallView({
                       What Just Happened On-Chain (Solana Devnet Proof)
                     </span>
                   </div>
-                  <span className="rounded-full bg-emerald-100 px-2.5 py-0.5 font-mono text-[10px] font-bold text-emerald-800">
+                  <span className="rounded bg-emerald-100 px-2.5 py-0.5 font-mono text-[10px] font-bold text-emerald-800">
                     0 SOL MOVED · {attestReceipt.confirmationStatus || 'CONFIRMED'}
                     {attestReceipt.slot ? ` · SLOT #${attestReceipt.slot.toLocaleString()}` : ''}
                   </span>
@@ -567,7 +567,7 @@ export function FirewallView({
                   DAO can independently verify the agent obeyed your Policy Leash.
                 </p>
 
-                <div className="rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-3">
+                <div className="rounded border border-[#E2E8F0] bg-[#F8FAFC] p-3">
                   <div className="mb-1 flex flex-wrap items-center justify-between gap-2 font-mono text-[10px] font-bold uppercase text-[#64748B]">
                     <span>Permanent On-Chain Memo Payload</span>
                     {attestReceipt.signerAddress && (
@@ -586,7 +586,7 @@ export function FirewallView({
                     href={attestReceipt.explorerUrl}
                     target="_blank"
                     rel="noreferrer"
-                    className="inline-flex items-center gap-1.5 rounded-xl bg-[#2563EB] px-3.5 py-2 font-mono text-[11px] font-semibold text-white transition hover:bg-[#1D4ED8]"
+                    className="inline-flex items-center gap-1.5 rounded bg-[#2563EB] px-3.5 py-2 font-mono text-[11px] font-semibold text-white transition hover:bg-[#1D4ED8]"
                   >
                     View on Solscan Devnet <ExternalLink className="h-3 w-3" />
                   </a>
@@ -597,7 +597,7 @@ export function FirewallView({
                     }
                     target="_blank"
                     rel="noreferrer"
-                    className="inline-flex items-center gap-1.5 rounded-xl border border-[#CBD5E1] bg-white px-3.5 py-2 font-mono text-[11px] font-semibold text-[#0F172A] transition hover:border-[#2563EB]"
+                    className="inline-flex items-center gap-1.5 rounded border border-[#CBD5E1] bg-white px-3.5 py-2 font-mono text-[11px] font-semibold text-[#0F172A] transition hover:border-[#2563EB]"
                   >
                     Solana Explorer <ExternalLink className="h-3 w-3" />
                   </a>
@@ -617,7 +617,7 @@ export function FirewallView({
 
           {/* Telemetry Grid: Quote Truth + Token Safety */}
           <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
-            <div className="panel-card rounded-2xl p-5">
+            <div className="panel-card rounded-lg p-5">
               <div className="flex items-center justify-between border-b border-[#E2E8F0] pb-3">
                 <h4 className="font-display text-xs font-bold uppercase tracking-wider text-[#0F172A]">
                   Jupiter Lite vs. CoinGecko Market Truth
@@ -628,7 +628,7 @@ export function FirewallView({
               </div>
 
               <div className="mt-3.5 grid grid-cols-2 gap-3 font-mono text-xs">
-                <div className="rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-3">
+                <div className="rounded border border-[#E2E8F0] bg-[#F8FAFC] p-3">
                   <div className="text-[10px] text-[#64748B]">JUPITER QUOTED OUTPUT</div>
                   <div className="mt-1 text-sm font-bold text-[#0F172A]">
                     {result.swap.quotedOutputUi != null
@@ -636,7 +636,7 @@ export function FirewallView({
                       : 'No Route'}
                   </div>
                 </div>
-                <div className="rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-3">
+                <div className="rounded border border-[#E2E8F0] bg-[#F8FAFC] p-3">
                   <div className="text-[10px] text-[#64748B]">COINGECKO FAIR ESTIMATE</div>
                   <div className="mt-1 text-sm font-bold text-[#2563EB]">
                     {result.swap.expectedOutputUi != null
@@ -644,7 +644,7 @@ export function FirewallView({
                       : 'Unavailable'}
                   </div>
                 </div>
-                <div className="rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-3">
+                <div className="rounded border border-[#E2E8F0] bg-[#F8FAFC] p-3">
                   <div className="text-[10px] text-[#64748B]">EXECUTION SPREAD VS FAIR</div>
                   <div
                     className={`mt-1 text-sm font-bold ${
@@ -656,7 +656,7 @@ export function FirewallView({
                     {result.swap.divergencePct != null ? `${result.swap.divergencePct}%` : 'N/A'}
                   </div>
                 </div>
-                <div className="rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-3">
+                <div className="rounded border border-[#E2E8F0] bg-[#F8FAFC] p-3">
                   <div className="text-[10px] text-[#64748B]">ROUTE DEXS / IMPACT</div>
                   <div className="mt-1 truncate text-xs font-semibold text-[#0F172A]" title={(result.swap.routeDexes || []).join(', ')}>
                     {(result.swap.routeDexes || []).slice(0, 2).join(', ') || 'Direct'} ·{' '}
@@ -666,7 +666,7 @@ export function FirewallView({
               </div>
             </div>
 
-            <div className="panel-card rounded-2xl p-5">
+            <div className="panel-card rounded-lg p-5">
               <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E2E8F0] pb-3">
                 <h4 className="font-display text-xs font-bold uppercase tracking-wider text-[#0F172A]">
                   Target Token Security ({result.targetSafety.token.symbol})
@@ -674,7 +674,7 @@ export function FirewallView({
                 <div className="flex items-center gap-2 font-mono text-[11px]">
                   {result.targetSafety.market.priceUsd > 0 && (
                     <span
-                      className={`rounded-md px-1.5 py-0.5 font-bold tabular-nums transition-colors duration-500 ${
+                      className={`rounded px-1.5 py-0.5 font-bold tabular-nums transition-colors duration-500 ${
                         pricePulse === 'up'
                           ? 'bg-emerald-100 text-emerald-700'
                           : pricePulse === 'down'
@@ -695,7 +695,7 @@ export function FirewallView({
               </div>
 
               <div className="mt-3.5 grid grid-cols-2 gap-3 font-mono text-xs">
-                <div className="rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-3">
+                <div className="rounded border border-[#E2E8F0] bg-[#F8FAFC] p-3">
                   <div className="text-[10px] text-[#64748B]">POOL LIQUIDITY</div>
                   <div
                     className={`mt-1 text-sm font-bold ${
@@ -707,13 +707,13 @@ export function FirewallView({
                     ${Number(result.targetSafety.market.totalReserveUsd || 0).toLocaleString()}
                   </div>
                 </div>
-                <div className="rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-3">
+                <div className="rounded border border-[#E2E8F0] bg-[#F8FAFC] p-3">
                   <div className="text-[10px] text-[#64748B]">TOP-10 NON-LP HOLDERS</div>
                   <div className="mt-1 text-sm font-bold text-[#0F172A]">
                     {result.targetSafety.security.top10ExclLpPct}%
                   </div>
                 </div>
-                <div className="rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-3">
+                <div className="rounded border border-[#E2E8F0] bg-[#F8FAFC] p-3">
                   <div className="text-[10px] text-[#64748B]">MINT / FREEZE AUTH</div>
                   <div className="mt-1 text-xs font-bold text-[#0F172A]">
                     {result.targetSafety.security.issuerAuthorityByDesign
@@ -723,7 +723,7 @@ export function FirewallView({
                         }`}
                   </div>
                 </div>
-                <div className="rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-3">
+                <div className="rounded border border-[#E2E8F0] bg-[#F8FAFC] p-3">
                   <div className="text-[10px] text-[#64748B]">DEV HOLDING / 24H VOL</div>
                   <div className="mt-1 text-xs font-semibold text-[#0F172A]">
                     Dev: {result.targetSafety.security.devHoldingPct ?? 'N/A'}% · Vol $
@@ -735,7 +735,7 @@ export function FirewallView({
           </div>
 
           {/* 5-Step Trace Timeline */}
-          <div className="panel-card rounded-2xl p-5">
+          <div className="panel-card rounded-lg p-5">
             <h4 className="mb-3 font-display text-xs font-bold uppercase tracking-wider text-[#0F172A]">
               5-Step Autonomous Tool Execution Trace
             </h4>
@@ -743,10 +743,10 @@ export function FirewallView({
               {(result.steps || []).map((st) => (
                 <div
                   key={st.step}
-                  className="flex flex-col gap-1 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-4 py-3 sm:flex-row sm:items-center sm:justify-between"
+                  className="flex flex-col gap-1 rounded border border-[#E2E8F0] bg-[#F8FAFC] px-4 py-3 sm:flex-row sm:items-center sm:justify-between"
                 >
                   <div className="flex items-start gap-3">
-                    <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#DBEAFE] font-mono text-[10px] font-bold text-[#1D4ED8]">
+                    <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded bg-[#DBEAFE] font-mono text-[10px] font-bold text-[#1D4ED8]">
                       {st.step}
                     </span>
                     <div>
@@ -757,7 +757,7 @@ export function FirewallView({
                   <div className="flex shrink-0 items-center gap-2.5 pl-8 font-mono text-[11px] sm:pl-0">
                     <span className="text-[#64748B]">{st.latencyMs}ms</span>
                     <span
-                      className={`rounded-md px-2 py-0.5 font-bold ${
+                      className={`rounded px-2 py-0.5 font-bold ${
                         st.status === 'BLOCKED' || st.status === 'FLAGGED'
                           ? 'bg-rose-100 text-rose-700'
                           : st.status === 'INTERCEPTED'
@@ -781,7 +781,7 @@ export function FirewallView({
                       href={result.siblingLinks.efuaBroadcast}
                       target="_blank"
                       rel="noreferrer"
-                      className="inline-flex items-center gap-1 rounded-lg border border-[#BFDBFE] bg-[#EFF6FF] px-3 py-1.5 font-semibold text-[#1D4ED8] transition hover:bg-[#DBEAFE]"
+                      className="inline-flex items-center gap-1 rounded border border-[#BFDBFE] bg-[#EFF6FF] px-3 py-1.5 font-semibold text-[#1D4ED8] transition hover:bg-[#DBEAFE]"
                     >
                       <Radio className="h-3.5 w-3.5" />
                       Broadcast in Efua Studio
@@ -793,7 +793,7 @@ export function FirewallView({
                       href={result.siblingLinks.talvoPayCheck}
                       target="_blank"
                       rel="noreferrer"
-                      className="inline-flex items-center gap-1 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-1.5 font-semibold text-emerald-700 transition hover:bg-emerald-100"
+                      className="inline-flex items-center gap-1 rounded border border-emerald-200 bg-emerald-50 px-3 py-1.5 font-semibold text-emerald-700 transition hover:bg-emerald-100"
                     >
                       <Wallet className="h-3.5 w-3.5" />
                       Check in Talvo Consumer Pay
@@ -805,7 +805,7 @@ export function FirewallView({
                       href={result.siblingLinks.ojaBacktest}
                       target="_blank"
                       rel="noreferrer"
-                      className="inline-flex items-center gap-1 rounded-lg border border-amber-200 bg-amber-50 px-3 py-1.5 font-semibold text-amber-800 transition hover:bg-amber-100"
+                      className="inline-flex items-center gap-1 rounded border border-amber-200 bg-amber-50 px-3 py-1.5 font-semibold text-amber-800 transition hover:bg-amber-100"
                     >
                       <BarChart2 className="h-3.5 w-3.5" />
                       Backtest Pool in Oja
@@ -820,7 +820,7 @@ export function FirewallView({
       )}
 
       {!result && !loading && !error && (
-        <div className="panel-card rounded-2xl p-10 text-center">
+        <div className="panel-card rounded-lg p-10 text-center">
           <Sparkles className="mx-auto h-8 w-8 text-[#2563EB]" />
           <h3 className="mt-3 font-display text-lg font-bold text-[#0F172A]">
             Ready to inspect any Solana agent swap

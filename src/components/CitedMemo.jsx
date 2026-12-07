@@ -34,7 +34,7 @@ export function CitedMemo({ text, model, mode, provenance, title = 'Grounded Age
   const activeCitation = selectedId ? citationMap.get(selectedId) || null : null;
 
   return (
-    <div className="panel-card rounded-2xl p-5">
+    <div className="panel-card rounded-lg p-5">
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E2E8F0] pb-3">
         <div className="flex items-center gap-2">
           <Sparkles className="h-4 w-4 text-[#0EA5E9]" />
@@ -43,12 +43,12 @@ export function CitedMemo({ text, model, mode, provenance, title = 'Grounded Age
           </h3>
         </div>
         <div className="flex flex-wrap items-center gap-2 text-[11px] font-mono">
-          <span className="inline-flex items-center gap-1 rounded-md border border-[#E2E8F0] bg-[#F8FAFC] px-2.5 py-0.5 text-[#334155]">
+          <span className="inline-flex items-center gap-1 rounded border border-[#E2E8F0] bg-[#F8FAFC] px-2.5 py-0.5 text-[#334155]">
             <Cpu className="h-3 w-3 text-[#2563EB]" />
             {model || 'gemini-3.5-flash'}
           </span>
           <span
-            className={`rounded-md px-2.5 py-0.5 font-semibold ${
+            className={`rounded px-2.5 py-0.5 font-semibold ${
               mode === 'llm_grounded'
                 ? 'border border-emerald-200 bg-emerald-50 text-emerald-700'
                 : 'border border-amber-200 bg-amber-50 text-amber-700'
@@ -59,7 +59,7 @@ export function CitedMemo({ text, model, mode, provenance, title = 'Grounded Age
           <button
             type="button"
             onClick={() => setShowAllTrace((v) => !v)}
-            className="inline-flex items-center gap-1 rounded-md border border-[#0EA5E9]/35 bg-[#EFF6FF] px-2.5 py-0.5 text-[#2563EB] font-semibold transition hover:bg-[#DBEAFE] cursor-pointer"
+            className="inline-flex items-center gap-1 rounded border border-[#0EA5E9]/35 bg-[#EFF6FF] px-2.5 py-0.5 text-[#2563EB] font-semibold transition hover:bg-[#DBEAFE] cursor-pointer"
           >
             <FileSearch className="h-3 w-3" />
             <span>{citations.length} API citations</span>
@@ -108,7 +108,7 @@ export function CitedMemo({ text, model, mode, provenance, title = 'Grounded Age
       </div>
 
       {activeCitation && (
-        <div className="mt-3.5 rounded-xl border border-[#0EA5E9]/40 bg-[#F0F9FF] p-4 text-xs">
+        <div className="mt-3.5 rounded border border-[#0EA5E9]/40 bg-[#F0F9FF] p-4 text-xs">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2 font-mono">
               <span className="rounded bg-[#2563EB] px-2 py-0.5 font-semibold text-white">
@@ -127,19 +127,19 @@ export function CitedMemo({ text, model, mode, provenance, title = 'Grounded Age
           </div>
 
           <div className="mt-3 grid grid-cols-2 gap-2.5 sm:grid-cols-4 font-mono text-[11px]">
-            <div className="rounded-lg border border-[#E2E8F0] bg-white px-3 py-2">
+            <div className="rounded border border-[#E2E8F0] bg-white px-3 py-2">
               <div className="text-[#64748B]">STATUS</div>
               <div className="text-emerald-600 font-bold">{activeCitation.status} OK</div>
             </div>
-            <div className="rounded-lg border border-[#E2E8F0] bg-white px-3 py-2">
+            <div className="rounded border border-[#E2E8F0] bg-white px-3 py-2">
               <div className="text-[#64748B]">LATENCY</div>
               <div className="text-[#0F172A] font-semibold">{activeCitation.latencyMs} ms</div>
             </div>
-            <div className="rounded-lg border border-[#E2E8F0] bg-white px-3 py-2">
+            <div className="rounded border border-[#E2E8F0] bg-white px-3 py-2">
               <div className="text-[#64748B]">CACHE</div>
               <div className="text-[#0F172A] font-semibold">{activeCitation.cacheHit ? 'TTL HIT' : 'LIVE FETCH'}</div>
             </div>
-            <div className="rounded-lg border border-[#E2E8F0] bg-white px-3 py-2">
+            <div className="rounded border border-[#E2E8F0] bg-white px-3 py-2">
               <div className="text-[#64748B]">DOCS</div>
               {activeCitation.docsUrl ? (
                 <a
@@ -157,7 +157,7 @@ export function CitedMemo({ text, model, mode, provenance, title = 'Grounded Age
           </div>
 
           {activeCitation.params && Object.keys(activeCitation.params).length > 0 && (
-            <div className="mt-2.5 rounded-lg border border-[#E2E8F0] bg-white px-3 py-2 font-mono text-[11px] text-[#475569] break-all">
+            <div className="mt-2.5 rounded border border-[#E2E8F0] bg-white px-3 py-2 font-mono text-[11px] text-[#475569] break-all">
               params: {JSON.stringify(activeCitation.params)}
             </div>
           )}
@@ -171,7 +171,7 @@ export function CitedMemo({ text, model, mode, provenance, title = 'Grounded Age
               key={c.callId}
               type="button"
               onClick={() => setSelectedId(c.callId)}
-              className="flex w-full items-center justify-between gap-2 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-3 py-2 text-left text-xs transition hover:border-[#2563EB] cursor-pointer"
+              className="flex w-full items-center justify-between gap-2 rounded border border-[#E2E8F0] bg-[#F8FAFC] px-3 py-2 text-left text-xs transition hover:border-[#2563EB] cursor-pointer"
             >
               <div className="flex min-w-0 items-center gap-2 font-mono">
                 <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-emerald-600" />

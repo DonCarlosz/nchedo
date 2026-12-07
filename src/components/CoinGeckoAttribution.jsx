@@ -7,7 +7,7 @@ export function CoinGeckoBadge({ compact = false }) {
       href="https://www.coingecko.com/en/api"
       target="_blank"
       rel="noreferrer"
-      className="inline-flex items-center gap-1.5 rounded-full border border-[#0EA5E9]/30 bg-[#EFF6FF] px-3 py-1 text-xs font-semibold text-[#1D4ED8] transition hover:border-[#2563EB] hover:bg-[#DBEAFE]"
+      className="inline-flex items-center gap-1.5 rounded border border-[#0EA5E9]/30 bg-[#EFF6FF] px-3 py-1 text-xs font-semibold text-[#1D4ED8] transition hover:border-[#2563EB] hover:bg-[#DBEAFE]"
     >
       <span className="h-2 w-2 rounded-full bg-[#0EA5E9]" />
       <span>{compact ? 'CoinGecko API' : 'Data by CoinGecko API'}</span>

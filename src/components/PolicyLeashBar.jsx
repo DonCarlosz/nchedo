@@ -364,7 +364,7 @@ export function PolicyLeashBar({
   const isModified = JSON.stringify(policy) !== JSON.stringify(defaultPolicy);
 
   return (
-    <section className="panel-card rounded-2xl p-4 sm:p-5">
+    <section className="panel-card rounded-lg p-4 sm:p-5">
       {/* Header Row */}
       <div className="flex flex-wrap items-center justify-between gap-2.5">
         <div className="flex flex-wrap items-center gap-2">
@@ -373,12 +373,12 @@ export function PolicyLeashBar({
             Guided Policy Leash Rules
           </h2>
           {isLocked ? (
-            <span className="inline-flex items-center gap-1 rounded-md border border-amber-200 bg-amber-50 px-2 py-0.5 font-mono text-[10px] font-bold text-amber-800">
+            <span className="inline-flex items-center gap-1 rounded border border-amber-200 bg-amber-50 px-2 py-0.5 font-mono text-[10px] font-bold text-amber-800">
               <Lock className="h-3 w-3" />
               WALLET REQUIRED TO EDIT
             </span>
           ) : (
-            <span className="inline-flex items-center gap-1 rounded-md border border-emerald-200 bg-emerald-50 px-2 py-0.5 font-mono text-[10px] font-bold text-emerald-700">
+            <span className="inline-flex items-center gap-1 rounded border border-emerald-200 bg-emerald-50 px-2 py-0.5 font-mono text-[10px] font-bold text-emerald-700">
               <ShieldCheck className="h-3 w-3" />
               WALLET UNLOCKED
             </span>
@@ -390,7 +390,7 @@ export function PolicyLeashBar({
             <button
               type="button"
               onClick={handleReset}
-              className="inline-flex items-center gap-1 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-3 py-1.5 text-xs font-semibold text-[#475569] transition hover:border-[#2563EB] hover:text-[#0F172A] cursor-pointer"
+              className="inline-flex items-center gap-1 rounded border border-[#E2E8F0] bg-[#F8FAFC] px-3 py-1.5 text-xs font-semibold text-[#475569] transition hover:border-[#2563EB] hover:text-[#0F172A] cursor-pointer"
             >
               <RotateCcw className="h-3 w-3" />
               Reset Defaults
@@ -399,7 +399,7 @@ export function PolicyLeashBar({
           <button
             type="button"
             onClick={() => setBuilderOpen((v) => !v)}
-            className="inline-flex items-center gap-1 rounded-lg border border-[#CBD5E1] bg-white px-3 py-1.5 text-xs font-semibold text-[#0F172A] transition hover:border-[#2563EB] cursor-pointer"
+            className="inline-flex items-center gap-1 rounded border border-[#CBD5E1] bg-white px-3 py-1.5 text-xs font-semibold text-[#0F172A] transition hover:border-[#2563EB] cursor-pointer"
           >
             {builderOpen ? <ChevronUp className="h-3.5 w-3.5" /> : <ChevronDown className="h-3.5 w-3.5" />}
             {builderOpen ? 'Hide Rule Controls' : 'Customize Rules'}
@@ -412,7 +412,7 @@ export function PolicyLeashBar({
         {badges.map((b) => (
           <div
             key={b.label}
-            className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 font-mono text-[11px] ${b.tone}`}
+            className={`inline-flex items-center gap-1.5 rounded border px-2.5 py-1 font-mono text-[11px] ${b.tone}`}
           >
             <span className="opacity-75">{b.label}</span>
             <span className="font-bold">{b.value}</span>
@@ -422,7 +422,7 @@ export function PolicyLeashBar({
 
       {/* Wallet Gate Callout When Disconnected */}
       {isLocked && (
-        <div className="mt-3.5 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#BFDBFE] bg-[#EFF6FF] px-4 py-3 text-xs text-[#1E3A8A]">
+        <div className="mt-3.5 flex flex-wrap items-center justify-between gap-3 rounded border border-[#BFDBFE] bg-[#EFF6FF] px-4 py-3 text-xs text-[#1E3A8A]">
           <div className="flex items-center gap-2">
             <Lock className="h-4 w-4 shrink-0 text-[#2563EB]" />
             <span>
@@ -432,7 +432,7 @@ export function PolicyLeashBar({
           <button
             type="button"
             onClick={onConnectWallet}
-            className="inline-flex shrink-0 items-center gap-1.5 rounded-lg bg-[#2563EB] px-3.5 py-1.5 text-xs font-bold text-white transition hover:bg-[#1D4ED8] cursor-pointer"
+            className="inline-flex shrink-0 items-center gap-1.5 rounded bg-[#2563EB] px-3.5 py-1.5 text-xs font-bold text-white transition hover:bg-[#1D4ED8] cursor-pointer"
           >
             <Wallet className="h-3.5 w-3.5" />
             Connect Wallet to Unlock
@@ -460,7 +460,7 @@ export function PolicyLeashBar({
                     type="button"
                     disabled={isLocked}
                     onClick={() => handleProfileClick(prof)}
-                    className={`rounded-xl border p-3 text-left transition ${
+                    className={`rounded border p-3 text-left transition ${
                       isLocked
                         ? 'cursor-not-allowed border-[#E2E8F0] bg-[#F8FAFC] opacity-60'
                         : active
@@ -494,7 +494,7 @@ export function PolicyLeashBar({
                 return (
                   <div
                     key={rule.key}
-                    className={`rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-3.5 transition ${
+                    className={`rounded border border-[#E2E8F0] bg-[#F8FAFC] p-3.5 transition ${
                       isLocked ? 'opacity-65' : 'hover:border-[#CBD5E1]'
                     }`}
                   >
@@ -503,7 +503,7 @@ export function PolicyLeashBar({
 
                     <div className="mt-2.5 flex items-center gap-1.5">
                       {rule.unitPos === 'prefix' && (
-                        <span className="rounded-lg border border-[#CBD5E1] bg-white px-2.5 py-1.5 font-mono text-xs font-bold text-[#475569]">
+                        <span className="rounded border border-[#CBD5E1] bg-white px-2.5 py-1.5 font-mono text-xs font-bold text-[#475569]">
                           {rule.unit}
                         </span>
                       )}
@@ -515,10 +515,10 @@ export function PolicyLeashBar({
                         disabled={isLocked}
                         value={currentVal}
                         onChange={(e) => updateGuidedField(rule.key, e.target.value, rule.min, rule.max)}
-                        className="w-full rounded-lg border border-[#CBD5E1] bg-white px-2.5 py-1.5 font-mono text-xs font-bold text-[#0F172A] disabled:cursor-not-allowed focus:border-[#2563EB] focus:outline-none"
+                        className="w-full rounded border border-[#CBD5E1] bg-white px-2.5 py-1.5 font-mono text-xs font-bold text-[#0F172A] disabled:cursor-not-allowed focus:border-[#2563EB] focus:outline-none"
                       />
                       {rule.unitPos === 'suffix' && (
-                        <span className="rounded-lg border border-[#CBD5E1] bg-white px-2.5 py-1.5 font-mono text-xs font-bold text-[#475569]">
+                        <span className="rounded border border-[#CBD5E1] bg-white px-2.5 py-1.5 font-mono text-xs font-bold text-[#475569]">
                           {rule.unit}
                         </span>
                       )}
@@ -533,7 +533,7 @@ export function PolicyLeashBar({
                             type="button"
                             disabled={isLocked}
                             onClick={() => handleQuickPresetClick(rule.key, chip.value)}
-                            className={`rounded-md px-2 py-0.5 font-mono text-[10px] font-semibold transition ${
+                            className={`rounded px-2 py-0.5 font-mono text-[10px] font-semibold transition ${
                               isLocked
                                 ? 'cursor-not-allowed border border-[#E2E8F0] bg-white text-[#94A3B8]'
                                 : isSelected
@@ -552,7 +552,7 @@ export function PolicyLeashBar({
 
               {/* Rule 8: Verified RWA Tokenized Stocks Toggle */}
               <div
-                className={`rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-3.5 ${
+                className={`rounded border border-[#E2E8F0] bg-[#F8FAFC] p-3.5 ${
                   isLocked ? 'opacity-65' : ''
                 }`}
               >
@@ -565,7 +565,7 @@ export function PolicyLeashBar({
                     type="button"
                     disabled={isLocked}
                     onClick={() => handleRwaToggle(true)}
-                    className={`rounded-lg px-2.5 py-1.5 text-left text-[11px] font-semibold transition ${
+                    className={`rounded px-2.5 py-1.5 text-left text-[11px] font-semibold transition ${
                       isLocked
                         ? 'cursor-not-allowed border border-[#E2E8F0] bg-white text-[#94A3B8]'
                         : policy.allowVerifiedRwaAuthorities
@@ -579,7 +579,7 @@ export function PolicyLeashBar({
                     type="button"
                     disabled={isLocked}
                     onClick={() => handleRwaToggle(false)}
-                    className={`rounded-lg px-2.5 py-1.5 text-left text-[11px] font-semibold transition ${
+                    className={`rounded px-2.5 py-1.5 text-left text-[11px] font-semibold transition ${
                       isLocked
                         ? 'cursor-not-allowed border border-[#E2E8F0] bg-white text-[#94A3B8]'
                         : !policy.allowVerifiedRwaAuthorities
@@ -619,14 +619,14 @@ export function PolicyLeashBar({
                     }
                   }}
                   placeholder='Select filters above or type rules: "Require human approval greater than $10,000, require at least $50,000 liquidity, block spread over 1.5%"'
-                  className="w-full resize-none rounded-xl border border-[#CBD5E1] bg-[#F8FAFC] px-4 py-2.5 pr-11 text-xs leading-relaxed text-[#0F172A] placeholder:text-[#64748B] disabled:cursor-not-allowed disabled:opacity-65 focus:border-[#2563EB] focus:bg-white focus:outline-none"
+                  className="w-full resize-none rounded border border-[#CBD5E1] bg-[#F8FAFC] px-4 py-2.5 pr-11 text-xs leading-relaxed text-[#0F172A] placeholder:text-[#64748B] disabled:cursor-not-allowed disabled:opacity-65 focus:border-[#2563EB] focus:bg-white focus:outline-none"
                 />
                 <button
                   type="button"
                   disabled={isLocked}
                   onClick={toggleVoice}
                   title={isLocked ? 'Connect wallet to dictate voice rules' : listening ? 'Stop voice dictation' : 'Dictate policy via microphone'}
-                  className={`absolute right-2.5 top-2.5 rounded-lg p-1.5 transition ${
+                  className={`absolute right-2.5 top-2.5 rounded p-1.5 transition ${
                     isLocked
                       ? 'cursor-not-allowed text-[#94A3B8]'
                       : listening
@@ -642,7 +642,7 @@ export function PolicyLeashBar({
                 type="button"
                 disabled={isLocked || compiling || !inputText.trim()}
                 onClick={() => handleCompile()}
-                className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-xl bg-[#2563EB] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[#1D4ED8] disabled:cursor-not-allowed disabled:bg-[#CBD5E1] disabled:text-[#64748B] cursor-pointer"
+                className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded bg-[#2563EB] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[#1D4ED8] disabled:cursor-not-allowed disabled:bg-[#CBD5E1] disabled:text-[#64748B] cursor-pointer"
               >
                 {isLocked ? <Lock className="h-4 w-4" /> : <Sparkles className="h-4 w-4" />}
                 {compiling ? 'Compiling...' : isLocked ? 'Wallet Locked' : 'Compile & Apply Leash'}
@@ -653,7 +653,7 @@ export function PolicyLeashBar({
 
             {feedback && (
               <div
-                className={`mt-2.5 flex items-start gap-2 rounded-xl border px-3.5 py-2.5 text-xs font-medium ${
+                className={`mt-2.5 flex items-start gap-2 rounded border px-3.5 py-2.5 text-xs font-medium ${
                   feedback.type === 'success'
                     ? 'border-emerald-200 bg-emerald-50 text-emerald-800'
                     : feedback.type === 'error'
@@ -676,7 +676,7 @@ export function PolicyLeashBar({
               <div className="mt-2.5 flex flex-wrap items-center gap-1.5 text-[11px] text-emerald-700">
                 <span className="font-mono font-bold uppercase text-emerald-700">Applied:</span>
                 {matchedClauses.map((clause) => (
-                  <span key={clause} className="rounded-md border border-emerald-200 bg-emerald-50 px-2 py-0.5 font-mono font-semibold">
+                  <span key={clause} className="rounded border border-emerald-200 bg-emerald-50 px-2 py-0.5 font-mono font-semibold">
                     {clause}
                   </span>
                 ))}
