@@ -169,7 +169,7 @@ Nchedo runs as a **single-service full-stack Node app** on Render (serving both 
    - `GEMINI_MODEL` = `gemini-3.5-flash`
    - `GEMINI_FALLBACK_MODEL` = `gemini-3.5-flash-lite`
    - `SOLANA_RPC_URL` = `https://api.devnet.solana.com`
-   - Optional ecosystem links: `TALVO_PUBLIC_URL`, `EFUA_PUBLIC_URL`
+   - Optional ecosystem links: `TALVO_PUBLIC_URL`, `EFUA_PUBLIC_URL`, `OJA_PUBLIC_URL`
 4. Keep **Auto-Deploy** enabled on `main`.
 
 ---
@@ -185,7 +185,7 @@ Nchedo runs as a **single-service full-stack Node app** on Render (serving both 
 
 ## Open Ecosystem Interoperability (Optional)
 
-Nchedo is 100% standalone. Powered by [qelvo-core](https://github.com/DonCarlosz/qelvo-core) (vendored in `server/qelvo/`), and optionally hands off tokens and Evidence Briefs to [Talvo](https://github.com/DonCarlosz/talvo) and [Efua](https://github.com/DonCarlosz/efua).
+Nchedo is 100% standalone. Powered by [qelvo-core](https://github.com/DonCarlosz/qelvo-core) (vendored in `server/qelvo/`), and optionally hands off tokens, pools, and Evidence Briefs to [Oja](https://github.com/DonCarlosz/oja), [Talvo](https://github.com/DonCarlosz/talvo), and [Efua](https://github.com/DonCarlosz/efua).
 
 ## License
 
