@@ -34,24 +34,24 @@ export function CitedMemo({ text, model, mode, provenance, title = 'Grounded Age
   const activeCitation = selectedId ? citationMap.get(selectedId) || null : null;
 
   return (
-    <div className="panel-card rounded-lg p-5">
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E2E8F0] pb-3">
+    <div className="panel-card overflow-hidden rounded-lg">
+      <div className="console-bar flex flex-wrap items-center justify-between gap-2 px-5 py-2.5">
         <div className="flex items-center gap-2">
-          <Sparkles className="h-4 w-4 text-[#0EA5E9]" />
-          <h3 className="font-display text-sm font-bold tracking-wide text-[#0F172A] uppercase">
+          <Sparkles className="h-3.5 w-3.5 text-[#2563EB]" />
+          <h3 className="font-mono text-[11px] font-bold tracking-wider text-[#0B1221] uppercase">
             {title}
           </h3>
         </div>
         <div className="flex flex-wrap items-center gap-2 text-[11px] font-mono">
-          <span className="inline-flex items-center gap-1 rounded border border-[#E2E8F0] bg-[#F8FAFC] px-2.5 py-0.5 text-[#334155]">
+          <span className="inline-flex items-center gap-1 rounded border border-[#CBD5E1] bg-white px-2 py-0.5 text-[#334155]">
             <Cpu className="h-3 w-3 text-[#2563EB]" />
             {model || 'gemini-3.5-flash'}
           </span>
           <span
-            className={`rounded px-2.5 py-0.5 font-semibold ${
+            className={`rounded px-2 py-0.5 font-bold ${
               mode === 'llm_grounded'
-                ? 'border border-emerald-200 bg-emerald-50 text-emerald-700'
-                : 'border border-amber-200 bg-amber-50 text-amber-700'
+                ? 'border border-emerald-300 bg-emerald-50 text-emerald-800'
+                : 'border border-amber-300 bg-amber-50 text-amber-800'
             }`}
           >
             {mode === 'llm_grounded' ? 'LIVE GROUNDED' : 'DETERMINISTIC FALLBACK'}
@@ -59,16 +59,17 @@ export function CitedMemo({ text, model, mode, provenance, title = 'Grounded Age
           <button
             type="button"
             onClick={() => setShowAllTrace((v) => !v)}
-            className="inline-flex items-center gap-1 rounded border border-[#0EA5E9]/35 bg-[#EFF6FF] px-2.5 py-0.5 text-[#2563EB] font-semibold transition hover:bg-[#DBEAFE] cursor-pointer"
+            className="inline-flex items-center gap-1 rounded border border-[#0B1221] bg-[#0B1221] px-2.5 py-0.5 font-semibold text-white transition hover:bg-[#1E293B] cursor-pointer"
           >
-            <FileSearch className="h-3 w-3" />
+            <FileSearch className="h-3 w-3 text-white/85" />
             <span>{citations.length} API citations</span>
             {showAllTrace ? <ChevronUp className="h-3 w-3" /> : <ChevronDown className="h-3 w-3" />}
           </button>
         </div>
       </div>
 
-      <p className="mt-3.5 text-sm leading-7 text-[#1E293B]">
+      <div className="p-5">
+      <p className="text-sm leading-7 text-[#1E293B]">
         {tokens.map((tok) => {
           if (tok.type === 'text') {
             return <React.Fragment key={tok.key}>{tok.value}</React.Fragment>;
@@ -188,6 +189,7 @@ export function CitedMemo({ text, model, mode, provenance, title = 'Grounded Age
           ))}
         </div>
       )}
+      </div>
     </div>
   );
 }

@@ -307,9 +307,9 @@ export default function App() {
   };
 
   const tabs = [
-    { id: 'firewall', label: 'Trade Firewall', fullLabel: 'Trade Firewall Agent', icon: Shield },
-    { id: 'treasury', label: 'DAO Treasury', fullLabel: 'Squads DAO Treasury', icon: Landmark },
-    { id: 'watch', label: 'Watch & MCP', fullLabel: 'Catalyst Watch & MCP', icon: Radar },
+    { id: 'firewall', code: '01', label: 'Trade Firewall', fullLabel: '01 · Trade Firewall Agent', icon: Shield },
+    { id: 'treasury', code: '02', label: 'DAO Treasury', fullLabel: '02 · Squads DAO Treasury', icon: Landmark },
+    { id: 'watch', code: '03', label: 'Watch & MCP', fullLabel: '03 · Catalyst Watch & MCP', icon: Radar },
   ];
 
   const handleOpenByok = () => {
@@ -322,45 +322,61 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col overflow-x-clip bg-[#F8FAFC] text-[#0F172A]">
-      {/* Compact Ocean Blue Light Header */}
-      <header className="sticky top-0 z-30 border-b border-[#E2E8F0] bg-white">
-        <div className="mx-auto flex h-14 w-full max-w-[1440px] items-center justify-between gap-2 px-3.5 sm:h-16 sm:px-6 lg:px-10">
-          <a
-            href="/firewall"
-            onClick={handleLogoHome}
-            className="group flex shrink-0 items-center gap-2.5 rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]"
-            title="Return to Nchedo Trade Firewall"
-          >
-            <img
-              src="/nchedo-icon.svg"
-              alt="Nchedo"
-              className="h-8 w-8 transition-transform group-hover:scale-[1.03] sm:h-9 sm:w-9"
-            />
-            <span className="font-display text-lg font-bold tracking-tight text-[#0F172A]">Nchedo</span>
-          </a>
+    <div className="min-h-screen flex flex-col overflow-x-clip text-[#0B1221]">
+      {/* Precision Sentinel Command Masthead */}
+      <header className="sticky top-0 z-30 border-b border-[#CBD5E1] bg-white">
+        <div className="sentinel-top-rule h-[3px] w-full" />
+        <div className="mx-auto flex h-14 w-full max-w-[1440px] items-center justify-between gap-3 px-3.5 sm:h-15 sm:px-6 lg:px-10">
+          <div className="flex items-center gap-5">
+            <a
+              href="/firewall"
+              onClick={handleLogoHome}
+              className="group flex shrink-0 items-center gap-2.5 rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]"
+              title="Return to Nchedo Trade Firewall"
+            >
+              <img
+                src="/nchedo-icon.svg"
+                alt="Nchedo"
+                className="h-8 w-8 transition-transform group-hover:scale-[1.04] sm:h-9 sm:w-9"
+              />
+              <div className="flex items-baseline gap-2">
+                <span className="font-display text-lg font-bold tracking-tight text-[#0B1221]">
+                  NCHEDO
+                </span>
+                <span className="hidden border-l border-[#CBD5E1] pl-2 font-mono text-[10px] font-semibold uppercase tracking-widest text-[#64748B] sm:inline">
+                  FIREWALL // SOLANA
+                </span>
+              </div>
+            </a>
 
-          <nav className="hidden items-center rounded border border-[#E2E8F0] bg-[#F8FAFC] p-1 lg:flex">
-            {tabs.map((tab) => {
-              const Icon = tab.icon;
-              const active = activeTab === tab.id;
-              return (
-                <button
-                  key={tab.id}
-                  type="button"
-                  onClick={() => navigateToTab(tab.id)}
-                  className={`inline-flex items-center gap-1.5 rounded px-3.5 py-1.5 text-xs font-semibold transition cursor-pointer ${
-                    active
-                      ? 'bg-[#2563EB] text-white'
-                      : 'text-[#475569] hover:bg-white hover:text-[#0F172A]'
-                  }`}
-                >
-                  <Icon className="h-3.5 w-3.5" />
-                  {tab.label}
-                </button>
-              );
-            })}
-          </nav>
+            {/* Machined Segmented Module Switcher (Zero SaaS Pill Box) */}
+            <nav className="hidden items-stretch divide-x divide-[#CBD5E1] overflow-hidden rounded border border-[#CBD5E1] bg-[#F4F7FB] lg:flex">
+              {tabs.map((tab) => {
+                const Icon = tab.icon;
+                const active = activeTab === tab.id;
+                return (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    onClick={() => navigateToTab(tab.id)}
+                    className={`inline-flex items-center gap-2 px-3.5 py-2 font-mono text-[11px] font-semibold tracking-wide transition cursor-pointer ${
+                      active
+                        ? 'bg-[#0B1221] text-white'
+                        : 'text-[#475569] hover:bg-white hover:text-[#0B1221]'
+                    }`}
+                  >
+                    {active ? (
+                      <span className="h-1.5 w-1.5 bg-[#3B82F6]" />
+                    ) : (
+                      <span className="text-[10px] text-[#94A3B8]">{tab.code}</span>
+                    )}
+                    <Icon className={`h-3.5 w-3.5 ${active ? 'text-white/90' : 'text-[#64748B]'}`} />
+                    <span>{tab.label}</span>
+                  </button>
+                );
+              })}
+            </nav>
+          </div>
 
           <div className="flex shrink-0 items-center gap-2">
             <div className="hidden xl:block">
@@ -371,30 +387,30 @@ export default function App() {
               type="button"
               onClick={handleOpenByok}
               title={wallet?.address ? 'Configure optional session AI provider' : 'Connect wallet to unlock BYOK AI settings'}
-              className={`hidden items-center gap-1.5 rounded border px-3 py-1.5 text-xs font-semibold transition lg:inline-flex cursor-pointer ${
+              className={`hidden items-center gap-1.5 rounded border px-2.5 py-1.5 font-mono text-[11px] font-semibold transition lg:inline-flex cursor-pointer ${
                 !wallet?.address
-                  ? 'border-[#E2E8F0] bg-[#F8FAFC] text-[#64748B] hover:border-[#CBD5E1]'
+                  ? 'border-[#CBD5E1] bg-[#F4F7FB] text-[#64748B] hover:border-[#0B1221] hover:text-[#0B1221]'
                   : byok?.apiKey
                     ? 'border-[#2563EB] bg-[#EFF6FF] text-[#1D4ED8]'
-                    : 'border-[#CBD5E1] bg-white text-[#334155] hover:border-[#2563EB]'
+                    : 'border-[#CBD5E1] bg-white text-[#0B1221] hover:border-[#2563EB]'
               }`}
             >
               {wallet?.address ? (
-                <KeyRound className="h-3.5 w-3.5 text-[#0EA5E9]" />
+                <KeyRound className="h-3.5 w-3.5 text-[#2563EB]" />
               ) : (
-                <Lock className="h-3.5 w-3.5 text-[#94A3B8]" />
+                <Lock className="h-3 w-3 text-[#94A3B8]" />
               )}
-              {byok?.apiKey ? `BYOK: ${byok.provider}` : 'BYOK'}
+              {byok?.apiKey ? `BYOK:${byok.provider.toUpperCase()}` : 'BYOK'}
             </button>
 
             {wallet ? (
               <button
                 type="button"
                 onClick={handleDisconnectWallet}
-                className="inline-flex items-center gap-1.5 rounded border border-emerald-200 bg-emerald-50 px-2.5 py-1.5 font-mono text-xs font-semibold text-emerald-800 hover:bg-emerald-100 sm:px-3 cursor-pointer"
+                className="inline-flex items-center gap-1.5 rounded border border-[#0B1221] bg-[#0B1221] px-2.5 py-1.5 font-mono text-xs font-semibold text-white transition hover:bg-[#1E293B] sm:px-3 cursor-pointer"
                 title="Click to disconnect Devnet wallet"
               >
-                <Wallet className="h-3.5 w-3.5 text-emerald-600" />
+                <span className="h-1.5 w-1.5 rounded-full bg-[#34D399]" />
                 <span>
                   {wallet.address.slice(0, 4)}...{wallet.address.slice(-4)}
                 </span>
@@ -403,9 +419,9 @@ export default function App() {
               <button
                 type="button"
                 onClick={handleConnectWallet}
-                className="inline-flex items-center gap-1.5 rounded border border-[#CBD5E1] bg-white px-3 py-1.5 text-xs font-semibold text-[#0F172A] transition hover:border-[#2563EB] hover:bg-[#EFF6FF] sm:px-3.5 cursor-pointer"
+                className="inline-flex items-center gap-1.5 rounded border border-[#0B1221] bg-[#0B1221] px-3 py-1.5 font-mono text-xs font-semibold text-white transition hover:bg-[#1E293B] sm:px-3.5 cursor-pointer"
               >
-                <Wallet className="h-3.5 w-3.5 text-[#2563EB]" />
+                <Wallet className="h-3.5 w-3.5 text-white/85" />
                 <span className="sm:hidden">Connect</span>
                 <span className="hidden sm:inline">Connect Wallet</span>
               </button>
@@ -416,7 +432,7 @@ export default function App() {
               aria-label="Toggle navigation menu"
               aria-expanded={mobileMenuOpen}
               onClick={() => setMobileMenuOpen((v) => !v)}
-              className="inline-flex h-9 w-9 items-center justify-center rounded border border-[#CBD5E1] bg-white text-[#0F172A] transition hover:border-[#2563EB] lg:hidden cursor-pointer"
+              className="inline-flex h-9 w-9 items-center justify-center rounded border border-[#CBD5E1] bg-white text-[#0B1221] transition hover:border-[#0B1221] lg:hidden cursor-pointer"
             >
               {mobileMenuOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
             </button>
@@ -425,7 +441,7 @@ export default function App() {
 
         {/* Clean Collapsible Mobile Navigation Drawer */}
         {mobileMenuOpen && (
-          <div className="border-t border-[#E2E8F0] bg-white px-3.5 py-3 lg:hidden">
+          <div className="border-t border-[#CBD5E1] bg-white px-3.5 py-3 lg:hidden">
             <nav className="grid grid-cols-1 gap-1.5">
               {tabs.map((tab) => {
                 const Icon = tab.icon;
@@ -435,33 +451,33 @@ export default function App() {
                     key={tab.id}
                     type="button"
                     onClick={() => navigateToTab(tab.id)}
-                    className={`flex w-full items-center gap-2.5 rounded px-3.5 py-2.5 text-left text-xs font-semibold transition cursor-pointer ${
+                    className={`flex w-full items-center gap-2.5 rounded px-3.5 py-2.5 text-left font-mono text-xs font-semibold transition cursor-pointer ${
                       active
-                        ? 'bg-[#2563EB] text-white'
-                        : 'bg-[#F8FAFC] text-[#334155] hover:bg-[#EFF6FF]'
+                        ? 'bg-[#0B1221] text-white'
+                        : 'border border-[#CBD5E1] bg-[#F4F7FB] text-[#334155] hover:bg-white'
                     }`}
                   >
-                    <Icon className="h-4 w-4" />
+                    <Icon className={`h-4 w-4 ${active ? 'text-white/90' : 'text-[#64748B]'}`} />
                     {tab.fullLabel}
                   </button>
                 );
               })}
             </nav>
 
-            <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-[#E2E8F0] pt-3">
+            <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-[#CBD5E1] pt-3">
               <button
                 type="button"
                 onClick={handleOpenByok}
-                className={`inline-flex items-center gap-1.5 rounded border px-3 py-1.5 text-xs font-semibold transition cursor-pointer ${
+                className={`inline-flex items-center gap-1.5 rounded border px-3 py-1.5 font-mono text-xs font-semibold transition cursor-pointer ${
                   !wallet?.address
-                    ? 'border-[#E2E8F0] bg-[#F8FAFC] text-[#64748B]'
+                    ? 'border-[#CBD5E1] bg-[#F4F7FB] text-[#64748B]'
                     : byok?.apiKey
                       ? 'border-[#2563EB] bg-[#EFF6FF] text-[#1D4ED8]'
                       : 'border-[#CBD5E1] bg-white text-[#334155]'
                 }`}
               >
                 {wallet?.address ? (
-                  <KeyRound className="h-3.5 w-3.5 text-[#0EA5E9]" />
+                  <KeyRound className="h-3.5 w-3.5 text-[#2563EB]" />
                 ) : (
                   <Lock className="h-3.5 w-3.5 text-[#94A3B8]" />
                 )}
@@ -473,9 +489,9 @@ export default function App() {
         )}
       </header>
 
-      <main className="mx-auto w-full max-w-[1440px] flex-1 space-y-5 px-3.5 pt-4 sm:space-y-6 sm:px-6 sm:pt-6 lg:px-10">
+      <main className="mx-auto w-full max-w-[1440px] flex-1 space-y-5 px-3.5 pt-5 sm:space-y-6 sm:px-6 sm:pt-6 lg:px-10">
         {walletNotice && (
-          <div className="flex flex-wrap items-center justify-between gap-2 rounded border border-amber-200 bg-amber-50 px-4 py-2.5 text-xs font-medium text-amber-800">
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded border border-amber-300 bg-amber-50 px-4 py-2.5 text-xs font-medium text-amber-900">
             <span>{walletNotice}</span>
             <button
               type="button"

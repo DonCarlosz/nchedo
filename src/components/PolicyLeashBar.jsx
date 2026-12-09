@@ -345,42 +345,40 @@ export function PolicyLeashBar({
   };
 
   const badges = [
-    { label: 'HUMAN LEASH', value: `>$${Number(policy.humanApprovalAboveUsd).toLocaleString()}`, tone: 'text-amber-700 border-amber-200 bg-amber-50' },
-    { label: 'MIN LIQ', value: `$${Number(policy.minLiquidityUsd).toLocaleString()}`, tone: 'text-emerald-700 border-emerald-200 bg-emerald-50' },
-    { label: 'MAX SPREAD', value: `${policy.maxQuoteDivergencePct}%`, tone: 'text-[#1D4ED8] border-[#BFDBFE] bg-[#EFF6FF]' },
-    { label: 'TOP-10 NON-LP', value: `<=${policy.maxTop10ExclLpPct}%`, tone: 'text-[#334155] border-[#E2E8F0] bg-[#F8FAFC]' },
-    { label: 'MAX DEV', value: `<=${policy.maxDevHoldPct}%`, tone: 'text-[#334155] border-[#E2E8F0] bg-[#F8FAFC]' },
-    { label: 'STABLE RUNWAY', value: `>=${policy.minStablecoinRunwayPct}%`, tone: 'text-emerald-700 border-emerald-200 bg-emerald-50' },
-    { label: 'SINGLE CAP', value: `<=${policy.maxSingleVolatileTokenPct}%`, tone: 'text-[#334155] border-[#E2E8F0] bg-[#F8FAFC]' },
+    { label: 'HUMAN CAP', value: `>$${Number(policy.humanApprovalAboveUsd).toLocaleString()}`, accent: 'text-[#B45309]' },
+    { label: 'MIN LIQ', value: `$${Number(policy.minLiquidityUsd).toLocaleString()}`, accent: 'text-[#047857]' },
+    { label: 'MAX SPREAD', value: `${policy.maxQuoteDivergencePct}%`, accent: 'text-[#1D4ED8]' },
+    { label: 'TOP-10 NON-LP', value: `<=${policy.maxTop10ExclLpPct}%`, accent: 'text-[#0B1221]' },
+    { label: 'MAX DEV', value: `<=${policy.maxDevHoldPct}%`, accent: 'text-[#0B1221]' },
+    { label: 'STABLE RUNWAY', value: `>=${policy.minStablecoinRunwayPct}%`, accent: 'text-[#047857]' },
+    { label: 'SINGLE CAP', value: `<=${policy.maxSingleVolatileTokenPct}%`, accent: 'text-[#0B1221]' },
     {
       label: 'RWA ISSUER',
       value: policy.allowVerifiedRwaAuthorities ? 'EXEMPT' : 'BLOCKED',
-      tone: policy.allowVerifiedRwaAuthorities
-        ? 'text-[#0369A1] border-sky-200 bg-sky-50'
-        : 'text-rose-700 border-rose-200 bg-rose-50',
+      accent: policy.allowVerifiedRwaAuthorities ? 'text-[#0369A1]' : 'text-rose-700',
     },
   ];
 
   const isModified = JSON.stringify(policy) !== JSON.stringify(defaultPolicy);
 
   return (
-    <section className="panel-card rounded-lg p-4 sm:p-5">
-      {/* Header Row */}
-      <div className="flex flex-wrap items-center justify-between gap-2.5">
-        <div className="flex flex-wrap items-center gap-2">
-          <Sliders className="h-4 w-4 text-[#2563EB]" />
-          <h2 className="font-display text-sm font-bold tracking-wide text-[#0F172A] uppercase">
-            Guided Policy Leash Rules
+    <section className="leash-module overflow-hidden rounded-lg">
+      {/* Machined Telemetry Console Bar */}
+      <div className="console-bar flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 sm:px-5">
+        <div className="flex flex-wrap items-center gap-2.5">
+          <Sliders className="h-3.5 w-3.5 text-[#2563EB]" />
+          <h2 className="font-mono text-[11px] font-bold tracking-wider text-[#0B1221] uppercase">
+            POLICY LEASH // DETERMINISTIC GUARDRAILS
           </h2>
           {isLocked ? (
-            <span className="inline-flex items-center gap-1 rounded border border-amber-200 bg-amber-50 px-2 py-0.5 font-mono text-[10px] font-bold text-amber-800">
-              <Lock className="h-3 w-3" />
-              WALLET REQUIRED TO EDIT
+            <span className="inline-flex items-center gap-1 rounded border border-[#CBD5E1] bg-white px-2 py-0.5 font-mono text-[10px] font-bold text-[#475569]">
+              <Lock className="h-2.5 w-2.5 text-[#64748B]" />
+              READ-ONLY DEFAULT
             </span>
           ) : (
-            <span className="inline-flex items-center gap-1 rounded border border-emerald-200 bg-emerald-50 px-2 py-0.5 font-mono text-[10px] font-bold text-emerald-700">
-              <ShieldCheck className="h-3 w-3" />
-              WALLET UNLOCKED
+            <span className="inline-flex items-center gap-1 rounded border border-emerald-300 bg-emerald-50 px-2 py-0.5 font-mono text-[10px] font-bold text-emerald-800">
+              <ShieldCheck className="h-2.5 w-2.5" />
+              WALLET BOUND
             </span>
           )}
         </div>
@@ -390,59 +388,64 @@ export function PolicyLeashBar({
             <button
               type="button"
               onClick={handleReset}
-              className="inline-flex items-center gap-1 rounded border border-[#E2E8F0] bg-[#F8FAFC] px-3 py-1.5 text-xs font-semibold text-[#475569] transition hover:border-[#2563EB] hover:text-[#0F172A] cursor-pointer"
+              className="inline-flex items-center gap-1 rounded border border-[#CBD5E1] bg-white px-2.5 py-1 font-mono text-[11px] font-semibold text-[#475569] transition hover:border-[#0B1221] hover:text-[#0B1221] cursor-pointer"
             >
               <RotateCcw className="h-3 w-3" />
-              Reset Defaults
+              Reset
             </button>
           )}
           <button
             type="button"
             onClick={() => setBuilderOpen((v) => !v)}
-            className="inline-flex items-center gap-1 rounded border border-[#CBD5E1] bg-white px-3 py-1.5 text-xs font-semibold text-[#0F172A] transition hover:border-[#2563EB] cursor-pointer"
+            className={`inline-flex items-center gap-1 rounded border px-3 py-1 font-mono text-[11px] font-semibold transition cursor-pointer ${
+              builderOpen
+                ? 'border-[#0B1221] bg-[#0B1221] text-white'
+                : 'border-[#CBD5E1] bg-white text-[#0B1221] hover:border-[#0B1221]'
+            }`}
           >
             {builderOpen ? <ChevronUp className="h-3.5 w-3.5" /> : <ChevronDown className="h-3.5 w-3.5" />}
-            {builderOpen ? 'Hide Rule Controls' : 'Customize Rules'}
+            {builderOpen ? 'Close Controls' : 'Configure Rules'}
           </button>
         </div>
       </div>
 
-      {/* Always-Visible Active Rule Summary Chips */}
-      <div className="mt-3 flex flex-wrap gap-2">
+      {/* Precision 8-Cell Hairline Telemetry Strip (Zero Pastel Rainbow Clutter) */}
+      <div className="grid grid-cols-2 divide-x divide-y divide-[#E2E8F0] bg-white sm:grid-cols-4 lg:grid-cols-8 lg:divide-y-0">
         {badges.map((b) => (
-          <div
-            key={b.label}
-            className={`inline-flex items-center gap-1.5 rounded border px-2.5 py-1 font-mono text-[11px] ${b.tone}`}
-          >
-            <span className="opacity-75">{b.label}</span>
-            <span className="font-bold">{b.value}</span>
+          <div key={b.label} className="px-3.5 py-2.5">
+            <div className="font-mono text-[9px] font-semibold uppercase tracking-wider text-[#64748B]">
+              {b.label}
+            </div>
+            <div className={`mt-0.5 font-mono text-xs font-bold tabular-nums ${b.accent}`}>
+              {b.value}
+            </div>
           </div>
         ))}
       </div>
 
-      {/* Wallet Gate Callout When Disconnected */}
+      {/* Compact Integrated Unlock Rail When Disconnected */}
       {isLocked && (
-        <div className="mt-3.5 flex flex-wrap items-center justify-between gap-3 rounded border border-[#BFDBFE] bg-[#EFF6FF] px-4 py-3 text-xs text-[#1E3A8A]">
+        <div className="flex flex-wrap items-center justify-between gap-2.5 border-t border-[#CBD5E1] bg-[#F4F7FB] px-4 py-2 text-xs text-[#334155] sm:px-5">
           <div className="flex items-center gap-2">
-            <Lock className="h-4 w-4 shrink-0 text-[#2563EB]" />
+            <Lock className="h-3.5 w-3.5 shrink-0 text-[#2563EB]" />
             <span>
-              <strong>Read-only default leash active.</strong> Connect your Solana wallet to edit rule thresholds, choose presets, speak voice rules, or compile a custom Policy Leash.
+              Default policy active across all agents. Connect a Solana wallet to edit thresholds, pick risk profiles, or dictate voice rules.
             </span>
           </div>
           <button
             type="button"
             onClick={onConnectWallet}
-            className="inline-flex shrink-0 items-center gap-1.5 rounded bg-[#2563EB] px-3.5 py-1.5 text-xs font-bold text-white transition hover:bg-[#1D4ED8] cursor-pointer"
+            className="inline-flex shrink-0 items-center gap-1.5 rounded bg-[#0B1221] px-3 py-1.5 font-mono text-[11px] font-semibold text-white transition hover:bg-[#1E293B] cursor-pointer"
           >
-            <Wallet className="h-3.5 w-3.5" />
-            Connect Wallet to Unlock
+            <Wallet className="h-3 w-3 text-white/85" />
+            Unlock Leash
           </button>
         </div>
       )}
 
       {/* Expandable Layman-Friendly Guided Rule Builder */}
       {builderOpen && (
-        <div className="mt-4 space-y-4 border-t border-[#E2E8F0] pt-4">
+        <div className="space-y-4 border-t border-[#CBD5E1] bg-white p-4 sm:p-5">
           {/* Step 1: 1-Click Risk Profile Presets */}
           <div>
             <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
@@ -642,10 +645,10 @@ export function PolicyLeashBar({
                 type="button"
                 disabled={isLocked || compiling || !inputText.trim()}
                 onClick={() => handleCompile()}
-                className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded bg-[#2563EB] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[#1D4ED8] disabled:cursor-not-allowed disabled:bg-[#CBD5E1] disabled:text-[#64748B] cursor-pointer"
+                className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded bg-[#0B1221] px-5 py-2.5 font-mono text-xs font-bold uppercase tracking-wide text-white transition hover:bg-[#1E293B] disabled:cursor-not-allowed disabled:bg-[#CBD5E1] disabled:text-[#64748B] cursor-pointer"
               >
-                {isLocked ? <Lock className="h-4 w-4" /> : <Sparkles className="h-4 w-4" />}
-                {compiling ? 'Compiling...' : isLocked ? 'Wallet Locked' : 'Compile & Apply Leash'}
+                {isLocked ? <Lock className="h-3.5 w-3.5" /> : <Sparkles className="h-3.5 w-3.5 text-white/85" />}
+                {compiling ? 'Compiling...' : isLocked ? 'Wallet Locked' : 'Compile & Apply'}
               </button>
             </div>
 
